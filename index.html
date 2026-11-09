@@ -9,143 +9,74 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* ========================================================
-   📱 MOBILE-FIRST OPTIMIZATION FOR DAY0 (BEQ TOOLKIT)
-   ======================================================== */
-@media (max-width: 760px) {
-  input, select, textarea {
-    font-size: 16px !important;
-    min-height: 48px !important;
-    border-radius: 12px !important;
+  /* ========================================================
+     📌 1. ตรึงแถบเมนูไว้ขอบล่างสุดของจอมือถือ (Bottom Navigation)
+     ======================================================== */
+  :root {
+    --nh: 60px;
   }
 
-  .chip {
-    padding: 10px 16px !important;
-    font-size: 14.5px !important;
-    font-weight: 500 !important;
-    min-height: 44px !important;
-    margin: 0 6px 8px 0 !important;
-    border-radius: 99px !important;
-    display: inline-flex !important;
+  .sb {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    height: calc(var(--nh) + env(safe-area-inset-bottom, 0px)) !important;
+    background: #ffffff !important;
+    border-top: 1px solid var(--ln) !important;
+    border-right: none !important;
+    display: flex !important;
+    flex-direction: row !important;
     align-items: center !important;
-    justify-content: center !important;
-    touch-action: manipulation;
-  }
-  .chip.on {
-    background: #1f5c3a !important;
-    color: #ffffff !important;
-    border-color: #1f5c3a !important;
-    box-shadow: 0 2px 8px rgba(31, 92, 58, 0.3) !important;
+    gap: 4px !important;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 999 !important;
+    box-shadow: 0 -4px 18px rgba(20, 60, 35, 0.08) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
   }
 
-  .card {
-    padding: 16px 14px !important;
-    margin-bottom: 14px !important;
-    border-radius: 16px !important;
+  /* 2. ซ่อนโลโก้ในแถบเมนูล่าง (ตัดก้อนครึ่งวงกลมและ scrollbar ด้านบนทิ้ง) */
+  .brand {
+    display: none !important;
   }
-  
-  .ph {
-    min-height: 90px !important;
-    border-width: 2px !important;
-    border-radius: 14px !important;
-    font-size: 13.5px !important;
-    font-weight: 500 !important;
-    padding: 10px !important;
+
+  /* 3. จัดปุ่มเมนูให้เรียงแนวนอนสวยงาม แตะง่าย */
+  .sb button {
+    flex: 1 0 62px !important;
+    min-height: 48px !important;
     display: flex !important;
     flex-direction: column !important;
-    align-items: center !important;
     justify-content: center !important;
-    gap: 4px !important;
-    background: #f8fbf9 !important;
+    align-items: center !important;
+    gap: 2px !important;
+    font-size: 11px !important;
+    padding: 4px 2px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: var(--ntt) !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    touch-action: manipulation !important;
   }
-  .ph.m {
-    border-color: #1f5c3a !important;
-    background: #eef7f1 !important;
+
+  .sb button.on {
+    background: #dff0e5 !important;
     color: #14532d !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
   }
 
-  details summary {
-    padding: 10px 0;
-    font-size: 14px;
-    color: #1f5c3a;
-  }
-  .views-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px !important;
-  }
-
+  /* 4. เว้นพื้นที่ด้านล่างของหน้าจอ ไม่ให้เมนูไปบังเนื้อหา */
   .mn {
-    padding: 12px 14px calc(var(--nh) + 140px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0px) + 80px) !important;
   }
-  .btn.p[data-a="send"] {
-    position: fixed !important;
-    left: 14px !important;
-    right: 14px !important;
-    bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0px) + 12px) !important;
-    width: auto !important;
-    min-height: 54px !important;
-    font-size: 16.5px !important;
-    font-weight: 700 !important;
-    border-radius: 16px !important;
-    box-shadow: 0 8px 24px rgba(31, 92, 58, 0.45) !important;
-    z-index: 15 !important;
-  }
-    /* ----------------------------------------------------
-     🎨 ปรับแต่งโลโก้ & หน้าล็อกอินสำหรับมือถือให้สวยหรูทันสมัย
-     ---------------------------------------------------- */
-  .lg {
-    max-width: 360px !important;
-    margin: 6vh auto 24px !important;
-    padding: 30px 22px 26px !important;
-    border-radius: 24px !important;
-    box-shadow: 0 12px 36px rgba(31, 92, 58, 0.09) !important;
-    border: 1px solid rgba(31, 92, 58, 0.1) !important;
-    border-top: 5px solid #1f5c3a !important;
-  }
-
-  /* ล็อกสัดส่วนโลโก้ + ทำเป็น App Icon สี่เหลี่ยมมน มีมิติ */
-  .lgimg {
-    width: 86px !important;
-    height: 86px !important;
-    object-fit: contain !important;
-    display: block !important;
-    margin: 0 auto 16px !important;
-    padding: 10px !important;
-    background: #ffffff !important;
-    border-radius: 22px !important;
-    box-shadow: 0 6px 20px rgba(31, 92, 58, 0.12) !important;
-    border: 1px solid rgba(31, 92, 58, 0.08) !important;
-  }
-
-  /* หัวข้อและคำบรรยายสวยงาม สมดุลกับจอมือถือ */
-  .lg h1 {
-    font-size: 21px !important;
-    font-weight: 700 !important;
-    color: #1b2a21 !important;
-    margin: 0 0 6px !important;
-    text-align: center !important;
-    letter-spacing: -0.2px !important;
-  }
-
-  .lg p.sub {
-    font-size: 13.5px !important;
-    color: #56665b !important;
-    margin-bottom: 22px !important;
-    line-height: 1.45 !important;
-    text-align: center !important;
-  }
-
-  /* ปุ่มเข้าสู่ระบบใหญ่เต็มตา แตะง่าย */
-  .lg .btn.p {
-    min-height: 48px !important;
-    font-size: 16px !important;
-    font-weight: 700 !important;
-    border-radius: 14px !important;
-    background: #1f5c3a !important;
-    box-shadow: 0 4px 14px rgba(31, 92, 58, 0.25) !important;
-  }
-}
 :root{--bg:#fff;--card:#fff;--ink:#1b2a21;--mu:#56665b;--ln:#dfe8e0;--acb:#1f5c3a;--act:#1f5c3a;--ph:#f1f6f2;--ntb:#eef3ef;--ntt:#33443a;--gd:#5fb381;--okb:#dff3e8;--okt:#14532d;--wnb:#fdecc8;--wnt:#7a4a00;--bdb:#fbdcdc;--bdt:#8a1c1c;--nh:62px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
