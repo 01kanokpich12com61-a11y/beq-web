@@ -1,14 +1,103 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<base target="_top">
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>BEQ Group Toolkit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+  /* ========================================================
+   📱 MOBILE-FIRST OPTIMIZATION FOR DAY0 (BEQ TOOLKIT)
+   ======================================================== */
+@media (max-width: 760px) {
+  /* 1. จัดขนาดตัวอักษรของช่องกรอกไม่ให้ iPhone ซูมจอเอง */
+  input, select, textarea {
+    font-size: 16px !important;
+    min-height: 48px !important;
+    border-radius: 12px !important;
+  }
+
+  /* 2. ปุ่มเลือกบริเวณ (Areas) และหมวดงาน: ขยายพื้นที่แตะให้กดง่ายด้วยนิ้วโป้ง */
+  .chip {
+    padding: 10px 16px !important;
+    font-size: 14.5px !important;
+    font-weight: 500 !important;
+    min-height: 44px !important;
+    margin: 0 6px 8px 0 !important;
+    border-radius: 99px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    touch-action: manipulation;
+  }
+  .chip.on {
+    background: #1f5c3a !important;
+    color: #ffffff !important;
+    border-color: #1f5c3a !important;
+    box-shadow: 0 2px 8px rgba(31, 92, 58, 0.3) !important;
+  }
+
+  /* 3. กล่อง Day0 3 ช่อง (ก่อนวาดเส้น / หลังวาดเส้น / หลังปลูกเสร็จ) */
+  .card {
+    padding: 16px 14px !important;
+    margin-bottom: 14px !important;
+    border-radius: 16px !important;
+  }
+  
+  /* ปรับปุ่มเลือกรูปและวิดีโอให้เด่น ชัดเจน แตะง่าย */
+  .ph {
+    min-height: 90px !important;
+    border-width: 2px !important;
+    border-radius: 14px !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    padding: 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    background: #f8fbf9 !important;
+  }
+  .ph.m {
+    border-color: #1f5c3a !important;
+    background: #eef7f1 !important;
+    color: #14532d !important;
+  }
+
+  /* 4. ถ่าย 18 มุมมาตรฐาน (Guide) ปรับขนาดช่องมุมกล้อง 0°, 45°, 90° ให้พอดีจอมือถือ */
+  details summary {
+    padding: 10px 0;
+    font-size: 14px;
+    color: #1f5c3a;
+  }
+  .views-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+  }
+
+  /* 5. ปุ่มส่งข้อมูล (Submit Button) ลอยอยู่ด้านล่าง แตะถนัดมือ ไม่บังช่องล่างสุด */
+  .mn {
+    padding: 12px 14px calc(var(--nh) + 140px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .btn.p[data-a="send"] {
+    position: fixed !important;
+    left: 14px !important;
+    right: 14px !important;
+    bottom: calc(var(--nh) + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    width: auto !important;
+    min-height: 54px !important;
+    font-size: 16.5px !important;
+    font-weight: 700 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 24px rgba(31, 92, 58, 0.45) !important;
+    z-index: 15 !important;
+  }
+}
 :root{--bg:#fff;--card:#fff;--ink:#1b2a21;--mu:#56665b;--ln:#dfe8e0;--acb:#1f5c3a;--act:#1f5c3a;--ph:#f1f6f2;--ntb:#eef3ef;--ntt:#33443a;--gd:#5fb381;--okb:#dff3e8;--okt:#14532d;--wnb:#fdecc8;--wnt:#7a4a00;--bdb:#fbdcdc;--bdt:#8a1c1c;--nh:62px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
@@ -325,13 +414,7 @@ function nfm(){return{tab:'sum',days:30,fld:'tech',sum:null,scan:null,imp:{text:
 var S={sg:[],staff:[],syncing:0,u:null,err:'',lu:'',view:'search',cur:null,q:'',cases:[],people:[],pg:{},up:nu(),busy:'',rep:null,rng:12,rf:'',rt:'',rs:'',rd:'',cust:0,hist:null,hd:30,hf:'',ht:'',sec:null,sd:30,aud:null,usr:null,dv:'',ov:'',fm:nfm()};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
-var API='https://script.google.com/macros/s/AKfycbyv36vuRMja7IRL4dxsVLRyulQhoJu8QpLc1kwcPlln6L3o6q4RCXX3kYFl4bZJUqED/exec';
-function rpc(fn,a){var args=(a||[]).slice();if(fn!=='login')args.push(TOKEN);
-return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:args})})
-.then(function(r){return r.text()})
-.then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error('เซิร์ฟเวอร์ตอบกลับผิดปกติ ลองใหม่อีกครั้ง')}
-if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j.data})
-.catch(function(e){if(e instanceof TypeError)throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ต');throw e})}
+function rpc(fn,a){return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){no(e)});var args=(a||[]).slice();if(fn!=='login')args.push(TOKEN);r[fn].apply(r,args)})}
 function toast(t){var e=$('toast');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3200)}
 function fail(e){var m=(e&&e.message)||'';if(m.indexOf('SESSION_EXPIRED')>-1){TOKEN=null;S.u=null;S.err='หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่';lbClose();loginView();return}toast(m||'เกิดข้อผิดพลาด')}
 function logo(c){return LOGO?'<img'+(c?' class="'+c+'"':'')+' src="'+LOGO+'" alt="BEQ Group">':''}
@@ -493,7 +576,13 @@ return '<div class="card" style="padding:12px;box-shadow:none"><div style="font-
 th=u.xb.map(function(x,i){return '<span style="position:relative;display:inline-block"><img class="th" data-a="pv" data-t="x" data-i="'+i+'" style="cursor:zoom-in" alt="" src="data:image/jpeg;base64,'+x+'">'+rmb('rmxb',i)+'</span>'}).join('')+u.xv.map(function(f,i){return '<span class="bd nt" style="align-self:center"><span data-a="pv" data-t="v" data-i="'+i+'" style="cursor:pointer">🎞 '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmxv" data-i="'+i+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join(''),
 ttl=fu?'อัปโหลดรูป F/U':(sales?'อัปโหลดรูป Day0 (เซลล์)':'อัปโหลดรูป Day0 (ก่อน/หลังวาดเส้น/หลังปลูกเสร็จ)'),
 phLb=fu?'ผู้ถ่าย (บังคับ)':'ผู้ถ่าย (เซลล์ · บังคับ)',rvLb='ตรวจสอบโดย (แพทย์/เซลล์ · บังคับ)';
-return '<h1>'+ttl+'</h1><p class="sub">'+(fu?'เลือกระยะ Follow-up แล้วอัปรูปหรือวิดีโอ ระบบดึงข้อมูลคนไข้ วันปลูก และข้อมูลจาก Day0 มาใส่ให้อัตโนมัติ ต้องเลือกชื่อผู้ถ่ายและผู้ตรวจสอบ':'อัปรูปหรือวิดีโอ Day0 ได้ทั้ง 3 ช่อง (ก่อนวาดเส้น บังคับ · หลังวาดเส้น · หลังปลูกเสร็จทันที) เลือกได้หลายไฟล์ ช่องละไม่เกิน 30 ไฟล์ (วิดีโอไม่เกิน '+MAXVN+' ไฟล์ต่อช่อง ไฟล์ละไม่เกิน '+(MAXV/1048576)+' MB) ต้องเลือกชื่อผู้ถ่ายและผู้ตรวจสอบ (เป็นเซลล์)')+'</p><div class="row" style="align-items:flex-start"><section class="card c3"><label class="lb" for="f_hn" style="margin-top:0">เลข OPD (HN + ตัวเลข 12 หลัก)</label><div style="display:flex;gap:8px"><span class="in" style="width:auto;flex:none;display:flex;align-items:center;font-weight:700;background:var(--ntb)">HN</span><input class="in'+rq('hn')+'" id="f_hn" data-k="hn" value="'+esc(u.hn)+'" placeholder="ตัวเลข 12 หลัก" inputmode="numeric" maxlength="12" autocomplete="off"></div><div class="tg" id="hn_c">'+u.hn.length+' / 12 หลัก</div><div id="hn_sg" onmousedown="event.preventDefault()">'+sgHtml()+'</div><div class="note" style="margin-top:12px">'+info+'</div><div class="fg">'+fFn+fMn+fLn+fAge+fGd+fSales+fDoc+'<div><label class="lb" for="f_svc">วันที่เข้ารับบริการ</label><div style="position:relative"><input class="in" id="f_svc" data-k="svcd" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" value="'+dmy(u.svc)+'" autocomplete="off" style="padding-right:56px"><span style="position:absolute;right:6px;top:6px;width:42px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--ntb);font-size:18px">📅<input type="date" id="f_svcp" value="'+u.svc+'" aria-label="เลือกวันที่จากปฏิทิน" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer"></span></div></div>'+ro(fu?'วันที่ส่ง Day0 (จาก Day0)':'วันที่ส่ง (ระบบใส่ให้)',dmy(fu?u.plant:today()))+fRn+'</div><span class="lb">หมวดงาน (เลือกได้หลายอัน)</span>'+CATS.map(function(t,i){return '<button class="chip'+(cats.indexOf(i)>-1?' on':'')+'" data-a="cat" data-i="'+i+'">'+t+'</button>'}).join('')+(h0?'<span class="lb">บริเวณที่ทำ (ปลูกย้ายราก)</span>'+AREAS.map(function(t,i){return '<button class="chip'+(u.ar.indexOf(i)>-1?' on':'')+'" data-a="ar" data-i="'+i+'">'+esc(t)+'</button>'}).join(''):'')+(h1?'<span class="lb">ประเภท stem cell</span>'+SUBS[1].map(function(t,i){return '<button class="chip'+(u.sub===i?' on':'')+'" data-a="sub" data-i="'+i+'">'+esc(t)+'</button>'}).join(''):'')+'<div class="fg">'+sel('type','ประเภทเคส',TYPES)+(fu?'<div><label class="lb" for="f_stage">มา Follow-up วันไหน</label><input class="in'+rq('stage')+'" id="f_stage" data-k="stage" value="'+esc(u.stage)+'" placeholder="เช่น 7 วัน หรือ 3 เดือน" autocomplete="off" maxlength="30"><div class="tg">'+(u.stage?(fuNorm(u.stage)?'จะบันทึกเป็น: Follow-up '+esc(fuNorm(u.stage)):'รูปแบบไม่ถูกต้อง ต้องเป็นตัวเลขตามด้วย วัน หรือ เดือน'):'ตัวอย่าง: 1 วัน · 14 วัน · 1 เดือน · 6 เดือน')+'</div></div>':'')+(fu?'<div style="grid-column:1/-1"><span class="lb">พบแพทย์หรือไม่ <span class="rq">*</span></span>'+['พบแพทย์','ไม่พบแพทย์'].map(function(t){return '<button type="button" class="chip'+(u.dm===t?' on':'')+'" data-a="dm" data-r="'+t+'">'+t+'</button>'}).join('')+'</div>':'')+(fu?'<div style="grid-column:1/-1">'+
+return '<h1>'+ttl+'</h1><p class="sub">'+(fu?'เลือกระยะ Follow-up แล้วอัปรูปหรือวิดีโอ ระบบดึงข้อมูลคนไข้ วันปลูก และข้อมูลจาก Day0 มาใส่ให้อัตโนมัติ ต้องเลือกชื่อผู้ถ่ายและผู้ตรวจสอบ':'อัปรูปหรือวิดีโอ Day0 ได้ทั้ง 3 ช่อง (ก่อนวาดเส้น บังคับ · หลังวาดเส้น · หลังปลูกเสร็จทันที) เลือกได้หลายไฟล์ ช่องละไม่เกิน 30 ไฟล์ (วิดีโอไม่เกิน '+MAXVN+' ไฟล์ต่อช่อง ไฟล์ละไม่เกิน '+(MAXV/1048576)+' MB) ต้องเลือกชื่อผู้ถ่ายและผู้ตรวจสอบ (เป็นเซลล์)')+'</p><div class="row" style="align-items:flex-start"><section class="card c3"><label class="lb" for="f_hn" style="margin-top:0">เลข OPD (HN + ตัวเลข 12 หลัก)</label><div style="display:flex;gap:8px"><span class="in" style="width:auto;flex:none;display:flex;align-items:center;font-weight:700;background:var(--ntb)">HN</span><input class="in'+rq('hn')+'" id="f_hn" data-k="hn" value="'+esc(u.hn)+'" placeholder="ตัวเลข 12 หลัก" inputmode="numeric" maxlength="12" autocomplete="off"></div><div class="tg" id="hn_c">'+u.hn.length+' / 12 หลัก</div><div id="hn_sg" onmousedown="event.preventDefault()">'+sgHtml()+'</div><div class="note" style="margin-top:12px">'+info+'</div><div class="fg">'+fFn+fMn+fLn+fAge+fGd+fSales+fDoc+'<div><label class="lb" for="f_svc">วันที่เข้ารับบริการ</label><div style="position:relative"><input class="in" id="f_svc" data-k="svcd" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" value="'+dmy(u.svc)+'" autocomplete="off" style="padding-right:56px"><span style="position:absolute;right:6px;top:6px;width:42px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--ntb);font-size:18px">📅<input type="date" id="f_svcp" value="'+u.svc+'" aria-label="เลือกวันที่จากปฏิทิน" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer"></span></div></div>'+ro(fu?'วันที่ส่ง Day0 (จาก Day0)':'วันที่ส่ง (ระบบใส่ให้)',dmy(fu?u.plant:today()))+fRn+'</div><span class="lb">หมวดงาน (เลือกได้หลายอัน)</span>'+CATS.map(function(t,i){return '<button class="chip'+(cats.indexOf(i)>-1?' on':'')+'" data-a="cat" data-i="'+i+'">'+t+'</button>'}).join('')+(h0 ? '<span class="lb" style="margin-top:12px;font-weight:600">บริเวณที่ทำ (ปลูกย้ายราก)</span><div style="display:flex;flex-wrap:wrap;gap:2px;margin:6px 0 12px">' +
+  AREAS.map(function(t, i) {
+    var isSelected = u.ar.indexOf(i) > -1;
+    return '<button type="button" class="chip' + (isSelected ? ' on' : '') + '" data-a="ar" data-i="' + i + '">' +
+      (isSelected ? '✓ ' : '') + esc(t) +
+    '</button>';
+  }).join('') + '</div>' : '')+(h1?'<span class="lb">ประเภท stem cell</span>'+SUBS[1].map(function(t,i){return '<button class="chip'+(u.sub===i?' on':'')+'" data-a="sub" data-i="'+i+'">'+esc(t)+'</button>'}).join(''):'')+'<div class="fg">'+sel('type','ประเภทเคส',TYPES)+(fu?'<div><label class="lb" for="f_stage">มา Follow-up วันไหน</label><input class="in'+rq('stage')+'" id="f_stage" data-k="stage" value="'+esc(u.stage)+'" placeholder="เช่น 7 วัน หรือ 3 เดือน" autocomplete="off" maxlength="30"><div class="tg">'+(u.stage?(fuNorm(u.stage)?'จะบันทึกเป็น: Follow-up '+esc(fuNorm(u.stage)):'รูปแบบไม่ถูกต้อง ต้องเป็นตัวเลขตามด้วย วัน หรือ เดือน'):'ตัวอย่าง: 1 วัน · 14 วัน · 1 เดือน · 6 เดือน')+'</div></div>':'')+(fu?'<div style="grid-column:1/-1"><span class="lb">พบแพทย์หรือไม่ <span class="rq">*</span></span>'+['พบแพทย์','ไม่พบแพทย์'].map(function(t){return '<button type="button" class="chip'+(u.dm===t?' on':'')+'" data-a="dm" data-r="'+t+'">'+t+'</button>'}).join('')+'</div>':'')+(fu?'<div style="grid-column:1/-1">'+
 '<button type="button" class="chip'+(u.ao?' on':'')+'" data-a="ao">'+
 (u.ao?'✓ ':'')+'คนไข้มารับบริการเพิ่มเติม</button>'+
 (u.ao?
@@ -508,7 +597,7 @@ return '<option value="'+esc(t)+'"'+(u.fuInjection===t?' selected':'')+'>'+esc(t
 '</select></div>'+
 '<div>'+
 '<label class="lb" for="f_fuOther">บริการอื่นๆ / นอกเหนือจากรายการ</label>'+
-'<input class="in'+aoReq()+'" id="f_fuOther" data-k="fuOther"value="'+esc(u.fuOther)+'" placeholder="ระบุบริการอื่นๆ ที่ทำ" maxlength="200" autocomplete="off">'+
+'<input class="in" id="f_fuOther" data-k="fuOther" value="'+esc(u.fuOther)+'" placeholder="ระบุบริการอื่นๆ ที่ทำ" maxlength="200" autocomplete="off">'+
 '</div></div>'
 :'')+
 '</div>':'')+(h0?(fu?ro('เทคนิคปลูกย้ายราก (จาก Day0)',u.tech||'-'):sel('tech','เทคนิคปลูกย้ายราก',TECH[0],'— ไม่ระบุ —')):'')+(h2?(fu?ro('เทคนิคงานฉีดและอื่นๆ (จาก Day0)',u.tech2||'-'):sel('tech2','เทคนิคงานฉีดและอื่นๆ',TECH[2])):'')+sel('phg',phLb,phList(),'— เลือกชื่อ —')+sel('rv',rvLb,rvList(),'— เลือกชื่อ —')+ro('ผู้ส่ง (ล็อกตามผู้ล็อกอิน)',S.u.name)+((h0||h1)?(fu?ro('ช่องทางติดต่อเข้ามา (จาก Day0)',u.ch)+ro('รู้จักเราจาก (จาก Day0)',u.kn)+ro('สัญชาติ (จาก Day0)',u.nat):sel('ch','ช่องทางติดต่อเข้ามา',CH)+sel('kn','รู้จักเราจาก',KN)+sel('nat','สัญชาติ',NAT)):'')+'</div></section><section class="card c2">'+(day0?'<h2>รูป/วิดีโอ Day0</h2><div class="g3" style="margin-bottom:12px">'+slots+'</div>':'<h2>รูป/วิดีโอของระยะนี้</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+th+'</div><div class="ac2"><label class="btn'+(S.view==='fu'&&!tot?' req-m':'')+'" style="display:inline-block;position:relative;cursor:pointer">📷 เพิ่มรูป<input class="vh" type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" multiple data-fl="x"></label><label class="btn" style="display:inline-block;position:relative;cursor:pointer">🎞 เพิ่มวิดีโอ ('+u.xv.length+' / '+MAXVN+')<input class="vh" type="file" accept="video/*" multiple data-fl="x"></label></div>')+'<h2 style="margin-top:14px">ไฟล์ในระยะนี้ <span style="color:var(--mu);font-weight:400">'+tot+(day0?'':' / '+MAXFU+' (รูป '+MAXFUP+' + วิดีโอ '+MAXVN+')')+'</span></h2><div class="pg"><i style="width:'+Math.min(100,tot/(day0?90:MAXFU)*100)+'%"></i></div><button class="btn p" style="width:100%" data-a="send"'+(S.busy?' disabled':'')+'>'+(S.busy||'ส่งไฟล์')+'</button></section></div>'}
