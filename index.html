@@ -91,6 +91,60 @@
     box-shadow: 0 8px 24px rgba(31, 92, 58, 0.45) !important;
     z-index: 15 !important;
   }
+    /* ----------------------------------------------------
+     🎨 ปรับแต่งโลโก้ & หน้าล็อกอินสำหรับมือถือให้สวยหรูทันสมัย
+     ---------------------------------------------------- */
+  .lg {
+    max-width: 360px !important;
+    margin: 6vh auto 24px !important;
+    padding: 30px 22px 26px !important;
+    border-radius: 24px !important;
+    box-shadow: 0 12px 36px rgba(31, 92, 58, 0.09) !important;
+    border: 1px solid rgba(31, 92, 58, 0.1) !important;
+    border-top: 5px solid #1f5c3a !important;
+  }
+
+  /* ล็อกสัดส่วนโลโก้ + ทำเป็น App Icon สี่เหลี่ยมมน มีมิติ */
+  .lgimg {
+    width: 86px !important;
+    height: 86px !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 0 auto 16px !important;
+    padding: 10px !important;
+    background: #ffffff !important;
+    border-radius: 22px !important;
+    box-shadow: 0 6px 20px rgba(31, 92, 58, 0.12) !important;
+    border: 1px solid rgba(31, 92, 58, 0.08) !important;
+  }
+
+  /* หัวข้อและคำบรรยายสวยงาม สมดุลกับจอมือถือ */
+  .lg h1 {
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    color: #1b2a21 !important;
+    margin: 0 0 6px !important;
+    text-align: center !important;
+    letter-spacing: -0.2px !important;
+  }
+
+  .lg p.sub {
+    font-size: 13.5px !important;
+    color: #56665b !important;
+    margin-bottom: 22px !important;
+    line-height: 1.45 !important;
+    text-align: center !important;
+  }
+
+  /* ปุ่มเข้าสู่ระบบใหญ่เต็มตา แตะง่าย */
+  .lg .btn.p {
+    min-height: 48px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+    background: #1f5c3a !important;
+    box-shadow: 0 4px 14px rgba(31, 92, 58, 0.25) !important;
+  }
 }
 :root{--bg:#fff;--card:#fff;--ink:#1b2a21;--mu:#56665b;--ln:#dfe8e0;--acb:#1f5c3a;--act:#1f5c3a;--ph:#f1f6f2;--ntb:#eef3ef;--ntt:#33443a;--gd:#5fb381;--okb:#dff3e8;--okt:#14532d;--wnb:#fdecc8;--wnt:#7a4a00;--bdb:#fbdcdc;--bdt:#8a1c1c;--nh:62px;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
@@ -843,7 +897,7 @@ if((S.view==='fu'||S.view==='upload')&&!S.up.snd)S.up.snd=S.u.name;
 if(S.view==='upload')S.up.plant=today();
 var body={forms:forms,search:search,detail:detail,upload:upload,fu:upload,report:report,notif:notif,hist:hist,sec:sec,users:users,none:none}[S.view]();
 var y0=window.pageYOffset,same=(S._pv===S.view),ae=document.activeElement,hf=(ae&&ae.id==='f_hn')?ae.selectionStart:-1;S._pv=S.view;
-$('mn').innerHTML='<div class="top bar0"><span class="note" style="margin:0">'+esc(S.u.name)+' · '+r.l+'</span><span class="ac2"><span class="ac2"><button class="btn sm" data-a="out">ออก<span class="dk">จากระบบ</span></button></span></div>'+body;
+$('mn').innerHTML='<div class="top bar0"><div style="display:flex;align-items:center;gap:8px;min-width:0">'+(LOGO?'<img src="'+LOGO+'" style="width:28px;height:28px;object-fit:contain;border-radius:6px;flex-shrink:0" alt="BEQ">':'')+'<span class="note" style="margin:0">'+esc(S.u.name)+' · '+r.l+'</span></div><span class="ac2"><button class="btn sm" data-a="out">ออก<span class="dk">จากระบบ</span></button></span></div>'+body;
 if(same)window.scrollTo(0,y0);
 if(hf>-1){var el=$('f_hn');if(el){el.focus();try{el.setSelectionRange(hf,hf)}catch(e){}}}}
 function onEnter(v){var m={forms:fmEnter,report:loadRep,hist:loadHist,sec:loadSec,users:loadUsr,search:refresh,notif:refresh}[v];if(m)m()}
