@@ -382,7 +382,7 @@ function nfm(){return{tab:'sum',days:30,fld:'tech',sum:null,scan:null,imp:{text:
 var S={sg:[],staff:[],syncing:0,u:null,err:'',lu:'',view:'search',cur:null,q:'',cases:[],people:[],pg:{},up:nu(),busy:'',rep:null,rng:12,rf:'',rt:'',rs:'',rd:'',cust:0,hist:null,hd:30,hf:'',ht:'',sec:null,sd:30,aud:null,usr:null,dv:'',ov:'',fm:nfm()};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
-// 🔗 วาง Web App URL ของคุณที่ได้จากการ Deploy ใน Google Apps Script ตรงนี้
+// 🔗 ลิงก์ Web App URL จาก Google Apps Script
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbyv36vuRMja7IRL4dxsVLRyulQhoJu8QpLc1kwcPlln6L3o6q4RCXX3kYFl4bZJUqED/exec';
 
 function rpc(fn, a) {
@@ -390,21 +390,22 @@ function rpc(fn, a) {
     var args = (a || []).slice();
     if (fn !== 'login') args.push(TOKEN);
     
-    // ส่งข้อมูลแบบ text/plain เพื่อป้องกันเบราว์เซอร์ติดบล็อก CORS
+    // ส่งคำขอแบบ text/plain ไปยัง Api.gs (ป้องกันปัญหา CORS)
     fetch(GAS_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ fn: fn, args: args })
     })
     .then(function(res) {
-      if (!res.ok) throw new Error('การเชื่อมต่อไปยัง Google Apps Script ล้มเหลว (HTTP ' + res.status + ')');
+      if (!res.ok) throw new Error('เชื่อมต่อไปยังเซิร์ฟเวอร์ไม่สำเร็จ (HTTP ' + res.status + ')');
       return res.json();
     })
     .then(function(res) {
-      if (res.status === 'ok') {
+      // ✅ สอดคล้องกับ Api.gs ที่ส่ง { ok: true, data: ... } หรือ { ok: false, error: ... }
+      if (res && res.ok) {
         ok(res.data);
       } else {
-        no(new Error(res.message || 'เกิดข้อผิดพลาดจากระบบ Google'));
+        no(new Error((res && res.error) || 'เกิดข้อผิดพลาด'));
       }
     })
     .catch(function(err) {
