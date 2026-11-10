@@ -350,7 +350,13 @@ function nfm(){return{tab:'sum',days:30,fld:'tech',sum:null,scan:null,imp:{text:
 var S={sg:[],staff:[],syncing:0,u:null,err:'',lu:'',view:'search',cur:null,q:'',cases:[],people:[],pg:{},up:nu(),busy:'',rep:null,rng:12,rf:'',rt:'',rs:'',rd:'',cust:0,hist:null,hd:30,hf:'',ht:'',sec:null,sd:30,aud:null,usr:null,dv:'',ov:'',fm:nfm()};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
-function rpc(fn,a){return new Promise(function(ok,no){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){no(e)});var args=(a||[]).slice();if(fn!=='login')args.push(TOKEN);r[fn].apply(r,args)})}
+var API_URL='https://script.google.com/macros/s/AKfycbxR7AvkBOH-yN6FqSaEatTp1N-rkqGI64hvIv81j2i5MDHorzT-mP65JGgbhZ4CLYPK/exec';
+function rpc(fn,a){
+  var args=(a||[]).slice();if(fn!=='login')args.push(TOKEN);
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+    .then(function(r){return r.json()})
+    .then(function(j){if(!j.ok)throw new Error(j.error);return j.data});
+}
 function toast(t){var e=$('toast');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3200)}
 function fail(e){var m=(e&&e.message)||'';if(m.indexOf('SESSION_EXPIRED')>-1){TOKEN=null;S.u=null;S.err='หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่';lbClose();loginView();return}toast(m||'เกิดข้อผิดพลาด')}
 function logo(){return LOGO?'<span class="lgo"><img src="'+LOGO+'" alt="BEQ Group"></span>':''}
