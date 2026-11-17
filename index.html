@@ -78,6 +78,8 @@ tr:hover td{background:rgba(31,92,58,.05)}
 .lbb:hover{background:rgba(255,255,255,.35)}.lbb[hidden]{display:none}
 #lbp{left:12px;top:50%;margin-top:-24px}#lbnx{right:12px;top:50%;margin-top:-24px}#lbx{right:12px;top:calc(12px + env(safe-area-inset-top,0px));font-size:24px}
 #lbd{left:12px;top:calc(12px + env(safe-area-inset-top,0px));width:auto;height:44px;border-radius:22px;padding:0 16px;font-size:14px;text-decoration:none}
+#lbdl{left:auto;top:auto;right:14px;bottom:calc(48px + env(safe-area-inset-bottom,0px));width:auto;height:52px;border-radius:26px;padding:0 22px;font-size:16px;font-weight:700;text-decoration:none;background:#1f5c3a;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+#lbdl:hover{background:#2a7a4d}
 #lbi{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;font-size:13px;pointer-events:none;z-index:2}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:92vw;text-align:center}
 #toast.s{opacity:1}
@@ -285,6 +287,7 @@ body{overflow:visible;overflow-x:clip;height:auto;min-height:100%}
 <div id="lb" hidden role="dialog" aria-label="ดูไฟล์ขนาดใหญ่">
 <button class="lbb" id="lbx" type="button" aria-label="ปิด">✕</button>
 <a class="lbb" id="lbd" href="#" target="_blank" rel="noopener" hidden>เปิดใน Google Drive ↗</a>
+<a class="lbb" id="lbdl" href="#" hidden>⬇ ดาวน์โหลด</a>
 <button class="lbb" id="lbp" type="button" aria-label="ไฟล์ก่อนหน้า">‹</button>
 <div id="lbc"></div>
 <button class="lbb" id="lbnx" type="button" aria-label="ไฟล์ถัดไป">›</button>
@@ -433,9 +436,17 @@ function lbCache(id,x){if(Object.keys(IMGC).length>=40)IMGC={};IMGC[id]=x}
 function lbOpen(vid,id){var g=S.pg[vid];if(!g||g==='load'||!g.length)return;LB.list=g;LB.i=Math.max(0,g.map(function(p){return p.id}).indexOf(id));$('lb').hidden=false;lbShow()}
 function lbClose(){var o=$('lb');if(o){o.hidden=true;$('lbc').innerHTML='';LB.list=[]}}
 function lbGo(d){var n=LB.list.length;if(n<2)return;LB.i=(LB.i+d+n)%n;lbShow()}
+var DLURL='';
+function lbDl(it,x,isBlob){var a=$('lbdl');if(!a||!it||it.src)return;
+a.download=it.name||'file';
+if(isBlob){a.href=x;a.hidden=false;return}
+fetch(x).then(function(r){return r.blob()}).then(function(bl){
+if(LB.list[LB.i]!==it)return;
+if(DLURL)URL.revokeObjectURL(DLURL);
+DLURL=URL.createObjectURL(bl);a.href=DLURL;a.hidden=false}).catch(function(){})}
 function lbShow(){var it=LB.list[LB.i],o=$('lbc'),n=LB.list.length;if(!it)return;
-$('lbi').textContent=(LB.i+1)+' / '+n+(it.label?' · '+it.label:'');$('lbp').hidden=$('lbnx').hidden=n<2;var dl=$('lbd');dl.hidden=S.u.role!=='admin'||!!it.src;dl.href='https://drive.google.com/file/d/'+it.id+'/view'; if(it.src){o.innerHTML='<img alt="ก่อนส่ง" src="'+it.src+'">';return} if(it.vid){lbVideo(it,o);return}
-var show=function(x){if(LB.list[LB.i]!==it)return;o.innerHTML=x.indexOf('data:video')===0?'<video controls autoplay playsinline src="'+x+'"></video>':'<img alt="ไฟล์เต็ม" src="'+x+'">'};
+$('lbi').textContent=(LB.i+1)+' / '+n+(it.label?' · '+it.label:'');$('lbp').hidden=$('lbnx').hidden=n<2;$('lbdl').hidden=true;var dl=$('lbd');dl.hidden=S.u.role!=='admin'||!!it.src;dl.href='https://drive.google.com/file/d/'+it.id+'/view'; if(it.src){o.innerHTML='<img alt="ก่อนส่ง" src="'+it.src+'">';return} if(it.vid){lbVideo(it,o);return}
+var show=function(x){if(LB.list[LB.i]!==it)return;o.innerHTML=x.indexOf('data:video')===0?'<video controls autoplay playsinline src="'+x+'"></video>':'<img alt="ไฟล์เต็ม" src="'+x+'">';lbDl(it,x)};
 if(IMGC[it.id])show(IMGC[it.id]);
 else{
   o.innerHTML=it.thumb?'<img alt="" src="'+it.thumb+'" style="filter:blur(1px)">':'<p style="color:#fff">กำลังโหลด...</p>';
@@ -448,7 +459,7 @@ var VCACHE={};
 function b64ToBytes(b){var s=atob(b),n=s.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=s.charCodeAt(i);return a}
 function vHtml(u){return '<video controls autoplay playsinline src="'+u+'"></video>'}
 function lbVideo(it,o){
-if(VCACHE[it.id]){o.innerHTML=vHtml(VCACHE[it.id]);return}
+if(VCACHE[it.id]){o.innerHTML=vHtml(VCACHE[it.id]);lbDl(it,VCACHE[it.id],1);return}
 o.innerHTML='<p style="color:#fff" id="lbvp">กำลังโหลดวิดีโอ...</p>';
 var CH=4194304,done=0;
 rpc('getVideoInfo',[it.id]).then(function(inf){
@@ -456,7 +467,7 @@ var offs=[];for(var s=0;s<inf.size;s+=CH)offs.push(s);
 return pool(offs,3,function(s){return rpc('getVideoChunk',[it.id,s,CH]).then(function(b){done++;var p=$('lbvp');if(p&&LB.list[LB.i]===it)p.textContent='กำลังโหลดวิดีโอ '+Math.round(done/offs.length*100)+'%';return b64ToBytes(b)})}).then(function(parts){return {parts:parts,mime:inf.mime}})})
 .then(function(r){var ks=Object.keys(VCACHE);if(ks.length>=2){URL.revokeObjectURL(VCACHE[ks[0]]);delete VCACHE[ks[0]]}
 var url=URL.createObjectURL(new Blob(r.parts,{type:r.mime}));VCACHE[it.id]=url;
-if(LB.list[LB.i]===it)o.innerHTML=vHtml(url)})
+if(LB.list[LB.i]===it){o.innerHTML=vHtml(url);lbDl(it,url,1)}})
 .catch(function(e){if(LB.list[LB.i]===it)o.innerHTML='<p style="color:#fff">เปิดวิดีโอไม่ได้</p>';fail(e)})}
 /* ดูไฟล์ที่เลือกไว้ก่อนส่ง (ภาพ = base64 ในเครื่อง, วิดีโอ = blob ในเครื่อง) */
 function pvOpen(d){var u=S.up,items=[],cur=0,k;
