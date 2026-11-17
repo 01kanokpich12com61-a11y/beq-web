@@ -361,7 +361,7 @@ function rpc(fn,a){
     .then(function(r){return r.json()})
     .then(function(j){if(!j.ok)throw new Error(j.error);return j.data});
 }
-function toast(t){var e=$('toast');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},3200)}
+function toast(t,ms){var e=$('toast');e.textContent=t;e.className='s';clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=''},ms||3200)}
 function fail(e){var m=(e&&e.message)||'';if(m.indexOf('SESSION_EXPIRED')>-1){TOKEN=null;S.u=null;S.err='หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่';lbClose();loginView();return}toast(m||'เกิดข้อผิดพลาด')}
 function logo(){return LOGO?'<span class="lgo"><img src="'+LOGO+'" alt="BEQ Group"></span>':''}
 function b(c,t){return '<span class="bd '+c+'">'+esc(t)+'</span>'}
@@ -401,9 +401,13 @@ return order.map(function(l){
 return '<h3 style="font-size:14px;margin:16px 0 0">'+esc(l)+' <span style="color:var(--mu);font-weight:400">('+map[l].length+' ไฟล์)</span></h3><div class="gal" style="margin-top:8px">'+map[l].map(function(p,k){
 return '<figure><button class="thb" data-a="img" data-id="'+p.id+'" data-vid="'+esc(v.id)+'" aria-label="เปิดไฟล์เต็ม">'+(p.thumb?'<img alt="" src="'+p.thumb+'">':'<span>'+(p.vid?'▶':'…')+'</span>')+'</button><figcaption>'+(p.vid?'▶ ':'')+(k+1)+'</figcaption>'+(cd(v,p)?'<button type="button" class="lk" data-a="del" data-id="'+p.id+'" data-vid="'+esc(v.id)+'" style="color:var(--bdt);min-height:32px;padding:4px 0">ลบ</button>':'')+'</figure>'}).join('')+'</div>'}).join('')}
 function vcard(c,v){var g=S.pg[v.id],th='';
-if(g==='load')th='<p class="sub">กำลังโหลดไฟล์...</p>';else if(g)th=galHtml(v,g);
+if(g==='load')th='<p class="sub">กำลังโหลดไฟล์...</p>';
+else if(g&&g.length)th=galHtml(v,g);
+else if(g)th='<p class="sub">ไม่พบไฟล์ในโฟลเดอร์ของระยะนี้ ถ้าอัปโหลดแล้วให้กด "นับไฟล์ใหม่" หรือตรวจใน Drive</p>';
 var f=[['วันที่เข้ารับบริการ',v.svc],['วันปลูก',v.plant],['ประเภทเคส',v.type||'-'],['ปลูกครั้งที่',v.rn||'-'],['ผู้ถ่าย',v.ph||'-'],['ตรวจสอบโดย',v.rv||'-'],['ผู้ส่ง',v.snd||'-'],['บริการเพิ่มเติม',v.ao||'-'],['พบแพทย์',v.dm||'-'],['ไฟล์ในระยะนี้',v.total+(v.stage==='Day0'?' (ก่อน '+v.c[0]+' · หลัง '+v.c[1]+' · เสร็จ '+v.c[2]+' · อื่นๆ '+v.c[3]+')':' / '+MAXFU)]];
-return '<section class="card" style="margin-bottom:14px"><div class="top" style="margin:0 0 10px"><h2 style="margin:0">'+esc(v.stage)+' · '+esc(v.cat)+(v.t0?' · '+esc(v.t0):'')+(v.s1?' · '+esc(v.s1):'')+(v.t2?' · '+esc(v.t2):'')+'</h2><span>'+stB(v.status)+'</span></div><div class="info">'+f.map(function(x){return '<div><span class="lb" style="margin:0">'+x[0]+'</span><span class="v">'+esc(x[1])+'</span></div>'}).join('')+'</div><div class="ac2" style="margin-top:12px"><button class="btn p" data-a="ph" data-id="'+esc(v.id)+'"'+(v.total?'':' disabled')+'>ดูไฟล์ ('+v.total+')</button>'+(S.u.role==='admin'&&v.status!=='ตรวจแล้ว'?'<button class="btn" data-a="rev" data-id="'+esc(v.id)+'">ตั้งเป็นตรวจแล้ว</button>':'')+(v.folder?'<a class="btn" href="'+esc(v.folder)+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">เปิดโฟลเดอร์ Drive</a>':'')+'</div>'+th+'</section>'}
+return '<section class="card" style="margin-bottom:14px"><div class="top" style="margin:0 0 10px"><h2 style="margin:0">'+esc(v.stage)+' · '+esc(v.cat)+(v.t0?' · '+esc(v.t0):'')+(v.s1?' · '+esc(v.s1):'')+(v.t2?' · '+esc(v.t2):'')+'</h2><span>'+stB(v.status)+'</span></div><div class="info">'+f.map(function(x){return '<div><span class="lb" style="margin:0">'+x[0]+'</span><span class="v">'+esc(x[1])+'</span></div>'}).join('')+'</div><div class="ac2" style="margin-top:12px"><button class="btn p" data-a="ph" data-id="'+esc(v.id)+'"'+(v.folder?'':' disabled')+'>ดูไฟล์ ('+v.total+')</button>'+(S.u.role==='admin'&&v.status!=='ตรวจแล้ว'?'<button class="btn" data-a="rev" data-id="'+esc(v.id)+'">ตั้งเป็นตรวจแล้ว</button>':'')
++(S.u.role==='admin'||S.u.role==='bt'?'<button class="btn" data-a="recount" data-id="'+esc(v.id)+'">นับไฟล์ใหม่</button>':'')
++(v.folder?'<a class="btn" href="'+esc(v.folder)+'"target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">เปิดโฟลเดอร์ Drive</a>':'')+'</div>'+th+'</section>'}
 var FUOFF={'Follow-up 1 วัน':['d',1],'Follow-up 2 วัน':['d',2],'Follow-up 14 วัน':['d',14],'Follow-up 1 เดือน':['m',1],'Follow-up 3 เดือน':['m',3],'Follow-up 6 เดือน':['m',6],'Follow-up 9 เดือน':['m',9],'Follow-up 12 เดือน':['m',12]};
 function fuDue(plant,s){var o=FUOFF[s],p=plant.split('-').map(Number);return ymd(o[0]==='d'?new Date(p[0],p[1]-1,p[2]+o[1]):new Date(p[0],p[1]-1+o[1],p[2]))}
 function fuRows(c){var d0=c.visits.filter(function(v){return v.stage==='Day0'}),pl=d0.length?d0[d0.length-1].plant:'',td=today();
@@ -920,7 +924,9 @@ if(S.view==='fu'&&!(S.up.lk===2&&!S.up.pt)&&(a==='cat'||a==='ar'||a==='sub'))ret
 if(a==='go')go(d.v);
 else if(a==='pickhn')pickSg(d.h);
 else if(a==='open'){S.cur=d.hn;S.view='detail';render();window.scrollTo(0,0)}
-else if(a==='ph'){S.pg[d.id]='load';render();rpc('getPhotos',[d.id]).then(function(r){S.pg[d.id]=r;render();loadThumbs(r)}).catch(function(x){delete S.pg[d.id];fail(x);render()})}
+else if(a==='ph'){S.pg[d.id]='load';render();rpc('getPhotos',[d.id]).then(function(r){S.pg[d.id]=r;
+S.cases.forEach(function(c){c.visits.forEach(function(v){if(v.id===d.id&&r.length!==v.total&&!(v.stage==='Day0')){v.total=r.length}})});
+render();loadThumbs(r)}).catch(function(x){delete S.pg[d.id];fail(x);render()})}
 else if(a==='img')lbOpen(d.vid,d.id);
 else if(a==='rev'){rpc('setReviewed',[d.id]).then(function(){S.cases.forEach(function(c){c.visits.forEach(function(v){if(v.id===d.id)v.status='ตรวจแล้ว'})});toast('บันทึกแล้ว');render()}).catch(fail)}
 else if(a==='cat'){var ci=+d.i,k2=u.cats.indexOf(ci);if(k2>-1){if(u.cats.length>1)u.cats.splice(k2,1)}else u.cats.push(ci);u.cats.sort(function(x,y){return x-y});render()}
@@ -935,6 +941,7 @@ else if(a==='rmsv'){u.v[+d.s].splice(+d.i,1);render()}
 else if(a==='rmg'){u.g[+d.s][d.k]=undefined;delete u.g[+d.s][d.k];render()}
 else if(a==='guide'){if(GUIDE){LB.list=[{id:'guide',label:'ตัวอย่างภาพ',src:GUIDE}];LB.i=0;$('lb').hidden=false;lbShow()}}
 else if(a==='del'){if(!confirm('ลบไฟล์นี้ออกจาก Google Drive ?'))return;rpc('deleteFile',[d.id]).then(function(r){var g=S.pg[d.vid];if(g)S.pg[d.vid]=g.filter(function(x){return x.id!==d.id});S.cases.forEach(function(c){c.visits.forEach(function(v){if(v.id===d.vid&&r){v.total=r.total;v.status=r.status;if(r.c)v.c=r.c}})});toast('ลบไฟล์แล้ว');render()}).catch(fail)}
+else if(a==='recount'){rpc('recountVisit',[d.id]).then(function(r){S.cases.forEach(function(c){c.visits.forEach(function(v){if(v.id===d.id&&r){v.total=r.total;v.status=r.status;if(r.c)v.c=r.c}})});toast('นับไฟล์ใหม่แล้ว');render()}).catch(fail)}
 else if(a==='send')send();
 else if(a==='rng'){S.rng=+d.r;S.cust=0;loadRep()}
 else if(a==='cust'){S.cust=1;S.rf=S.rf||ago(90);S.rt=S.rt||today();render()}
