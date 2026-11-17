@@ -404,18 +404,20 @@ return v.length?v.map(function(c){var n=0;c.visits.forEach(function(x){n+=x.tota
 return '<div class="card li" role="button" tabindex="0" data-a="open" data-hn="'+esc(c.hn)+'"><div><b>'+esc(c.hn)+'</b> · '+esc(c.name)+'<div class="tg">'+(c.age?'อายุ '+esc(c.age)+' · ':'')+(c.gender?esc(c.gender)+' · ':'')+'แพทย์ '+esc(c.doctor)+' · เซลล์ '+esc(c.sales)+'</div></div><div class="tr"><div>'+c.visits.length+' ครั้ง · '+n+' ไฟล์</div>'+(last?'<div class="tg">ปลูก '+esc(last.plant)+'</div>':'')+(ls?'<div class="tg">ส่งโดย '+esc(ls.by)+' · '+esc(dmyt(ls.at))+'</div>':'')+'</div></div>'}).join(''):'<p class="sub">ไม่พบเคส'+(S.q?' ที่ตรงกับ "'+esc(S.q)+'"':'')+'</p>'}
 function search(){return '<h1>ค้นหาคนไข้</h1><p class="sub">ค้นด้วยเลข OPD ชื่อ แพทย์ เซลล์ หรือหมวดงาน (ข้อมูลอัปเดตอัตโนมัติ)</p><label class="lb" for="q">ค้นหา</label><input class="in" id="q" data-q="1" value="'+esc(S.q)+'" placeholder="เช่น HN10231" autocomplete="off" style="margin-bottom:14px"><div id="sr">'+srHtml()+'</div>'}
 function vname(c,v,i){return ('0'+(i+1)).slice(-2)+'_'+v.svc+'_'+v.cat+(v.tech?'_'+v.tech:'')+'_'+v.stage}
-function galHtml(v,g){var order=[],map={};
+function galHtml(v,g){var order=[],map={};S.go=S.go||{};
 g.forEach(function(p){if(!map[p.label]){map[p.label]=[];order.push(p.label)}map[p.label].push(p)});
 return order.map(function(l){
-return '<h3 style="font-size:14px;margin:16px 0 0">'+esc(l)+' <span style="color:var(--mu);font-weight:400">('+map[l].length+' ไฟล์)</span></h3><div class="gal" style="margin-top:8px">'+map[l].map(function(p){
+var key=v.id+'|'+l,open=S.go[key]===undefined?order.length===1:S.go[key];
+return '<button type="button" data-a="grp" data-k="'+esc(key)+'" aria-expanded="'+(open?'true':'false')+'" style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--ntb);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-align:left"><span>'+esc(l)+' <span style="color:var(--mu);font-weight:400">('+map[l].length+' ไฟล์)</span></span><span aria-hidden="true">'+(open?'▲':'▼')+'</span></button>'
++(open?'<div class="gal" style="margin-top:8px">'+map[l].map(function(p){
 var nm=p.name||'';
-return '<figure><button class="thb" data-a="img" data-id="'+p.id+'" data-vid="'+esc(v.id)+'" aria-label="เปิดไฟล์ '+esc(nm)+'">'+(p.thumb?'<img alt="" src="'+p.thumb+'">':'<span style="font-size:10px;padding:4px;word-break:break-all;display:flex;align-items:center;justify-content:center;height:100%">'+(p.vid?'▶ ':'')+esc(nm)+'</span>')+'</button></figure>'}).join('')+'</div>'}).join('')}
+return '<figure><button class="thb" data-a="img" data-id="'+p.id+'" data-vid="'+esc(v.id)+'" aria-label="เปิดไฟล์ '+esc(nm)+'">'+(p.thumb?'<img alt="" src="'+p.thumb+'">':'<span style="font-size:10px;padding:4px;word-break:break-all;display:flex;align-items:center;justify-content:center;height:100%">'+(p.vid?'▶ ':'')+esc(nm)+'</span>')+'</button></figure>'}).join('')+'</div>':'')}).join('')}
 function vcard(c,v){var g=S.pg[v.id],th='';
 if(g==='load')th='<p class="sub">กำลังโหลดไฟล์...</p>';
 else if(g&&g.length)th=galHtml(v,g);
 else if(g)th='<p class="sub">ไม่พบไฟล์ในโฟลเดอร์ของระยะนี้ ถ้าอัปโหลดแล้วให้กด "นับไฟล์ใหม่" หรือตรวจใน Drive</p>';
 var f=[['วันที่เข้ารับบริการ',v.svc],['วันปลูก',v.plant],['ประเภทเคส',v.type||'-'],['ปลูกครั้งที่',v.rn||'-'],['ผู้ถ่าย',v.ph||'-'],['ตรวจสอบโดย',v.rv||'-'],['ผู้ส่ง',v.snd||'-'],['บริการเพิ่มเติม',v.ao||'-'],['พบแพทย์',v.dm||'-'],['ไฟล์ในระยะนี้',v.total+(v.stage==='Day0'?' (ก่อน '+v.c[0]+' · หลัง '+v.c[1]+' · เสร็จ '+v.c[2]+' · อื่นๆ '+v.c[3]+')':' / '+MAXFU)],['ส่งเมื่อ',v.sa||v.cr||'-']];
-return '<section class="card" style="margin-bottom:14px"><div class="top" style="margin:0 0 10px"><h2 style="margin:0">'+esc(v.stage)+' · '+esc(v.cat)+(v.t0?' · '+esc(v.t0):'')+(v.s1?' · '+esc(v.s1):'')+(v.t2?' · '+esc(v.t2):'')+'</h2><span>'+stB(v.status)+'</span></div><div class="info">'+f.map(function(x){return '<div><span class="lb" style="margin:0">'+x[0]+'</span><span class="v">'+esc(x[1])+'</span></div>'}).join('')+'</div><div class="ac2" style="margin-top:12px"><button class="btn p" data-a="ph" data-id="'+esc(v.id)+'"'+(v.folder?'':' disabled')+'>ดูไฟล์ ('+v.total+')</button>'+(S.u.role==='admin'&&v.status!=='ตรวจแล้ว'?'<button class="btn" data-a="rev" data-id="'+esc(v.id)+'">ตั้งเป็นตรวจแล้ว</button>':'')
+return '<section class="card" style="margin-bottom:14px"><div class="top" style="margin:0 0 10px"><h2 style="margin:0">'+esc(v.stage)+' · '+esc(v.cat)+(v.t0?' · '+esc(v.t0):'')+(v.s1?' · '+esc(v.s1):'')+(v.t2?' · '+esc(v.t2):'')+'</h2><span>'+stB(v.status)+'</span></div><div class="info">'+f.map(function(x){return '<div><span class="lb" style="margin:0">'+x[0]+'</span><span class="v">'+esc(x[1])+'</span></div>'}).join('')+'</div><div class="ac2" style="margin-top:12px"><button class="btn p" data-a="ph" data-id="'+esc(v.id)+'"'+(v.folder?'':' disabled')+'>'+(g&&g!=='load'?'ซ่อนไฟล์':'ดูไฟล์ ('+v.total+')')+'</button>'+(S.u.role==='admin'&&v.status!=='ตรวจแล้ว'?'<button class="btn" data-a="rev" data-id="'+esc(v.id)+'">ตั้งเป็นตรวจแล้ว</button>':'')
 +(S.u.role==='admin'||S.u.role==='bt'?'<button class="btn" data-a="recount" data-id="'+esc(v.id)+'">นับไฟล์ใหม่</button>':'')
 +(v.folder?'<a class="btn" href="'+esc(v.folder)+'"target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">เปิดโฟลเดอร์ Drive</a>':'')+'</div>'+th+'</section>'}
 var FUOFF={'Follow-up 1 วัน':['d',1],'Follow-up 2 วัน':['d',2],'Follow-up 14 วัน':['d',14],'Follow-up 1 เดือน':['m',1],'Follow-up 3 เดือน':['m',3],'Follow-up 6 เดือน':['m',6],'Follow-up 9 เดือน':['m',9],'Follow-up 12 เดือน':['m',12]};
@@ -947,10 +949,11 @@ if(S.view==='fu'&&!(S.up.lk===2&&!S.up.pt)&&(a==='cat'||a==='ar'||a==='sub'))ret
 if(a==='go')go(d.v);
 else if(a==='pickhn')pickSg(d.h);
 else if(a==='open'){S.cur=d.hn;S.view='detail';render();window.scrollTo(0,0)}
-else if(a==='ph'){S.pg[d.id]='load';render();rpc('getPhotos',[d.id]).then(function(r){S.pg[d.id]=r;
+else if(a==='ph'){if(S.pg[d.id]&&S.pg[d.id]!=='load'){delete S.pg[d.id];render();return}S.pg[d.id]='load';render();rpc('getPhotos',[d.id]).then(function(r){S.pg[d.id]=r;
 S.cases.forEach(function(c){c.visits.forEach(function(v){if(v.id===d.id&&v.stage!=='Day0')v.total=r.length})});
 render();loadThumbs(r)}).catch(function(x){delete S.pg[d.id];fail(x);render()})}
 else if(a==='img')lbOpen(d.vid,d.id);
+else if(a==='grp'){S.go=S.go||{};var gk=d.k,cur=S.go[gk];if(cur===undefined){var pr=gk.split('|')[0],gg=S.pg[pr],lbs={};(gg&&gg!=='load'?gg:[]).forEach(function(p){lbs[p.label]=1});cur=Object.keys(lbs).length===1}S.go[gk]=!cur;render()}
 else if(a==='rev'){rpc('setReviewed',[d.id]).then(function(){S.cases.forEach(function(c){c.visits.forEach(function(v){if(v.id===d.id)v.status='ตรวจแล้ว'})});toast('บันทึกแล้ว');render()}).catch(fail)}
 else if(a==='cat'){var ci=+d.i,k2=u.cats.indexOf(ci);if(k2>-1){if(u.cats.length>1)u.cats.splice(k2,1)}else u.cats.push(ci);u.cats.sort(function(x,y){return x-y});render()}
 else if(a==='sub'){u.sub=+d.i;render()}
