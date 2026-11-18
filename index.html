@@ -532,6 +532,7 @@ else if(e.key==='Enter'&&SGI>-1){e.preventDefault();pickSg(S.sg[SGI].d)}
 else if(e.key==='Escape'){S.sg=[];SGI=-1;sgShow()}});
 function upload(){if(LASTV!==S.view){LASTV=S.view;if(S.view==='fu'){S.up.phg='';S.up.rv='';S.up.snd=''}}var u=S.up,pt=u.pt,sales=S.u.role==='sales',fu=S.view==='fu',day0=!fu,cats=u.cats,h0=cats.indexOf(0)>-1,h1=cats.indexOf(1)>-1,h2=cats.indexOf(2)>-1,
 found=!!(pt&&!pt.denied),isNew=u.lk===2&&!pt,
+hasD0=!!(found&&pt.visits.some(function(v){return v.stage==='Day0'&&v.rn})),
 hideSales=false, /* แสดงเซลล์เจ้าของเคสทั้ง Day0 และ F/U */ /* หน้า F/U: ไม่แสดงช่องเซลล์เจ้าของเคส */
 ex=exOf(),
 have=ex?ex.total:0,tot=have+nSel(u),
@@ -539,7 +540,7 @@ info=pt?(pt.denied?'เคสนี้ไม่ใช่ของคุณ':'พ
 docs=S.staff.filter(function(x){return x.r==='doctor'}).map(function(x){return x.n}),
 sls=S.staff.filter(function(x){return x.r==='sales'}),
 fFn=isNew?'<div><label class="lb" for="f_fn">ชื่อ</label><input class="in" id="f_fn" data-k="fn" value="'+esc(u.fn)+'" autocomplete="off"></div>':ro('ชื่อ',found?pt.fn:''),
-fRn=(h0||h1)?(fu&&!isNew?ro('ปลูกครั้งที่ (จาก Day0)',u.rn):'<div><label class="lb" for="f_rn">ปลูกครั้งที่ (แก้ได้ เช่น มาซ้ำใส่ 2)</label><input class="in" id="f_rn" data-k="rn" inputmode="numeric" maxlength="2" value="'+esc(u.rn!==''?u.rn:rnAuto())+'" autocomplete="off"></div>'):'',
+fRn=(h0||h1)?(fu&&!isNew&&hasD0?ro('ปลูกครั้งที่ (จาก Day0)',u.rn):'<div><label class="lb" for="f_rn">ปลูกครั้งที่ (แก้ได้ เช่น มาซ้ำใส่ 2)</label><input class="in" id="f_rn" data-k="rn" inputmode="numeric" maxlength="2" value="'+esc(u.rn!==''?u.rn:rnAuto())+'" autocomplete="off"></div>'):'',
 fMn=isNew?'<div><label class="lb" for="f_mn">ชื่อกลาง (ถ้ามี เช่น ชาวต่างชาติ)</label><input class="in" id="f_mn" data-k="mn" value="'+esc(u.mn)+'" autocomplete="off"></div>':ro('ชื่อกลาง',found?pt.mn:''),
 fLn=isNew?'<div><label class="lb" for="f_ln">นามสกุล</label><input class="in" id="f_ln" data-k="ln" value="'+esc(u.ln)+'" autocomplete="off"></div>':ro('นามสกุล',found?pt.ln:''),
 fAge=isNew?'<div><label class="lb" for="f_age">อายุ (ปี)</label><input class="in" id="f_age" data-k="age" inputmode="numeric" maxlength="3" value="'+esc(u.age)+'" autocomplete="off"></div>':ro('อายุ (ปี)',found?pt.age:''),
@@ -581,7 +582,7 @@ function resetCarry(){var u=S.up;u.ch='';u.kn='';u.nat='';u.tech='';u.tech2='';u
 function fuFill(x){var d=x.visits.filter(function(v){return v.stage==='Day0'}),l=d[d.length-1];if(!l)return;
 var u=S.up;u.plant=l.plant;
 var cs=(l.cs||[]).map(function(n){return CATS.indexOf(n)}).filter(function(i){return i>-1});u.cats=cs.length?cs.sort(function(a,b){return a-b}):[0];
-var si=SUBS[1].indexOf(l.s1);u.sub=si>-1?si:0;u.tech=l.t0||'';u.tech2=l.t2||'';u.rn=l.rn||String(rnAuto());
+var si=SUBS[1].indexOf(l.s1);u.sub=si>-1?si:0;u.tech=l.t0||'';u.tech2=l.t2||'';u.rn=l.rn||'';
 u.ar=(l.ar||[]).map(function(a){return AREAS.indexOf(a)}).filter(function(i){return i>-1});
 if(l.type&&TYPES.indexOf(l.type)>-1)u.type=l.type;
 u.ch=l.ch||'';u.kn=l.kn||'';u.nat=l.nat||''}
@@ -772,7 +773,7 @@ function next(s,cur){if(s>=f.size)return Promise.resolve();var e=Math.min(s+CHK,
 return cur.then(function(x){return rpc('sendChunk',[id,s,x])}).then(function(){cb(e/f.size);return next(e,nx)})}
 return next(0,rd(0))})}
 function send(){var u=S.up,sales=S.u.role==='sales',fu=S.view==='fu',day0=!fu,cats=u.cats,h0=cats.indexOf(0)>-1,h1=cats.indexOf(1)>-1,h2=cats.indexOf(2)>-1,er=[],pt=u.pt,found=!!(pt&&!pt.denied),isNew=u.lk===2&&!pt;
-var ex=exOf();
+var ex=exOf(); var hasD0=!!(found&&pt.visits.some(function(v){return v.stage==='Day0'&&v.rn}));
 if(day0)u.plant=today();
 if(fu&&isNew)u.plant=today();
 if(u.hn.length!==12)er.push('เลข OPD ต้องเป็น HN + ตัวเลข 12 หลัก');
@@ -796,7 +797,7 @@ if(fu&&u.xv.length>MAXVN)er.push('วิดีโอเกิน '+MAXVN+' ไ�
 if(!/^\d{4}-\d{2}-\d{2}$/.test(u.svc))er.push('กรอกวันที่เข้ารับบริการให้ครบ (วว/ดด/ปปปป)');
 if(er.length){toast(er.join(' · '));return}
 var vq=[];if(day0)u.v.forEach(function(a,z){a.forEach(function(f){vq.push({f:f,slot:z})})});u.xv.forEach(function(f){vq.push({f:f,slot:-1})});
-var meta={hn:'HN'+u.hn,svcDate:u.svc,plantDate:u.plant,cat:catStr(),sub:h1?SUBS[1][u.sub]:'',tech:h0?(u.tech||''):'',tech2:h2?gv('tech2',TECH[2]):'',rn:(h0||h1)?String((fu&&!isNew)?u.rn:(+u.rn||rnAuto())):'',stage:curStage(),areas:h0?u.ar.map(function(i){return AREAS[i]}):[],type:gv('type',TYPES),ch:(h0||h1)?((fu&&!isNew)?u.ch:gv('ch',CH)):'',kn:(h0||h1)?((fu&&!isNew)?u.kn:gv('kn',KN)):'',nat:(h0||h1)?((fu&&!isNew)?u.nat:gv('nat',NAT)):'',photographer:u.phg,
+var meta={hn:'HN'+u.hn,svcDate:u.svc,plantDate:u.plant,cat:catStr(),sub:h1?SUBS[1][u.sub]:'',tech:h0?(u.tech||''):'',tech2:h2?gv('tech2',TECH[2]):'',rn:(h0||h1)?String((fu&&!isNew&&hasD0)?u.rn:(+u.rn||rnAuto())):'',stage:curStage(),areas:h0?u.ar.map(function(i){return AREAS[i]}):[],type:gv('type',TYPES),ch:(h0||h1)?((fu&&!isNew)?u.ch:gv('ch',CH)):'',kn:(h0||h1)?((fu&&!isNew)?u.kn:gv('kn',KN)):'',nat:(h0||h1)?((fu&&!isNew)?u.nat:gv('nat',NAT)):'',photographer:u.phg,
 reviewer:u.rv,
 doctorMet:fu?u.dm:'',
 fuInjection:fu?u.fuInjection:'',
