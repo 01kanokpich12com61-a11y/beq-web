@@ -945,7 +945,7 @@ rpc('changeMyAccount',[{oldPw:o,newUsername:un,newPw:n1}]).then(function(r){S.lu
 .then(function(){bt.disabled=false;bt.textContent='บันทึก'})};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('acc').hidden)accClose()});
 if(a==='pv'){pvOpen(d);return}
-if(S.view==='fu'&&!(S.up.lk===2&&!S.up.pt)&&(a==='cat'||a==='ar'||a==='sub'))return;
+if(S.view==='fu'&&!(S.up.lk===2&&!S.up.pt)&&(a==='ar'||a==='sub'))return;
 if(a==='go')go(d.v);
 else if(a==='pickhn')pickSg(d.h);
 else if(a==='open'){S.cur=d.hn;S.view='detail';render();window.scrollTo(0,0)}
