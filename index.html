@@ -357,7 +357,7 @@ function nfm(){return{tab:'sum',days:30,fld:'tech',sum:null,scan:null,imp:{text:
 var S={sg:[],staff:[],syncing:0,u:null,err:'',lu:'',view:'search',cur:null,q:'',cases:[],people:[],pg:{},up:nu(),busy:'',rep:null,rng:12,rf:'',rt:'',rs:'',rd:'',cust:0,hist:null,hd:30,hf:'',ht:'',sec:null,sd:30,aud:null,usr:null,dv:'',ov:'',fm:nfm()};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
-var API_URL='https://script.google.com/macros/s/AKfycbxR7AvkBOH-yN6FqSaEatTp1N-rkqGI64hvIv81j2i5MDHorzT-mP65JGgbhZ4CLYPK/exec';
+var API_URL='https://script.google.com/a/macros/beq-group.com/s/AKfycbzP2ptg7JlbHyy_EsdVMFYrHQiaSYluL9Fqp8Qt3jmezCRPJw82ctSCbaU9ObsFTf1a/exec';
 function rpc(fn,a){
   var args=(a||[]).slice();if(fn!=='login')args.push(TOKEN);
   var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},120000);
