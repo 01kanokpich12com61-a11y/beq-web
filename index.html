@@ -1029,7 +1029,9 @@ return '<section class="card" style="margin-bottom:14px"><div class="top" style=
 +(v.folder?'<a class="btn" href="'+esc(v.folder)+'"target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">เปิดโฟลเดอร์ Drive</a>':'')+'</div>'+th+'</section>'}
 var FUOFF={'Follow-up 1 วัน':['d',1],'Follow-up 2 วัน':['d',2],'Follow-up 14 วัน':['d',14],'Follow-up 1 เดือน':['m',1],'Follow-up 3 เดือน':['m',3],'Follow-up 6 เดือน':['m',6],'Follow-up 9 เดือน':['m',9],'Follow-up 12 เดือน':['m',12]};
 function fuDue(plant,s){var o=FUOFF[s],p=plant.split('-').map(Number);return ymd(o[0]==='d'?new Date(p[0],p[1]-1,p[2]+o[1]):new Date(p[0],p[1]-1+o[1],p[2]))}
-function fuRows(c){var d0=c.visits.filter(function(v){return v.stage==='Day0'}),pl=d0.length?d0[d0.length-1].plant:'',td=today(),std={};
+function fuRows(c){var d0=c.visits.filter(function(v){return v.stage==='Day0'}),
+anyP=c.visits.filter(function(v){return v.plant}),
+pl=d0.length?d0[d0.length-1].plant:(anyP.length?anyP[anyP.length-1].plant:''),td=today(),std={};
 var a=STAGES.slice(1).map(function(s){std[s]=1;var v=c.visits.filter(function(x){return x.stage===s})[0],done=v&&v.total>0;
 if(!done&&!pl)return '';
 var due=pl?fuDue(pl,s):'';
