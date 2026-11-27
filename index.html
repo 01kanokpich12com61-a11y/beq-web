@@ -1648,7 +1648,7 @@ var tot={dry:dry,pt:0,vs:0,dup:0,fu:0,err:[]},B=200,off=0;i.res=null;i.busy='ก
 function nx(){if(off>=rows.length){i.busy='';i.res=tot;render();toast(dry?'ตรวจเสร็จ':'นำเข้าเสร็จ');return Promise.resolve()}
 return rpc('importRows',[rows.slice(off,off+B),dry,off]).then(function(r){tot.pt+=r.pt;tot.vs+=r.vs;tot.dup+=r.dup;tot.fu+=r.fu;tot.err=tot.err.concat(r.err);off+=B;i.busy='กำลังนำเข้า '+Math.min(off,rows.length)+'/'+rows.length;render();return nx()})}
 nx().catch(function(e){i.busy='';fail(e);render()})}
-function dlTpl(){var t='HN,ชื่อ,เซลล์,แพทย์,วันที่เข้ารับบริการ,วันปลูก (day0),หมวดงาน,เทคนิค,บริเวณที่ทำ,ประเภทเคส,ช่องทางติดต่อ,รู้จักเราจาก,สัญชาติ,ผู้ถ่าย,ตรวจสอบโดย\nHN10231,สมชาย ใจดี,somying,นพ.ตัวอย่าง,2026-10-01,2026-10-05,ปลูกผมย้ายราก,DHI,ผม,ฟลูรีวิว,Facebook,รีวิวลูกค้า,ไทย,,\n';
+function dlTpl(){var t='เวลาที่ส่ง,เลข OPD,ชื่อคนไข้,ปลูกผมย้ายราก,บริเวณที่ทำ,ปลูกด้วย stem cell,งานฉีดและอื่นๆ,วันที่ปลูก,ประเภทเคส,เซลล์,แพทย์,ผู้ถ่าย,ตรวจสอบโดย,ผู้ส่ง,จำนวนไฟล์,สถานะ,ที่มา,โฟลเดอร์ภาพ\n2026-10-05 10:30,HN000012345678,สมชาย ใจดี,DHI,ผม,,,2026-10-05,ฟลูรีวิว,somying,นพ.ตัวอย่าง,somying,somying,somying,45,,Facebook,https://drive.google.com/drive/folders/1ik0X5ySft1PPdENQ5_KUiZr5nTqUHJw8\n';
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv'}));a.download='beq-import-template.csv';document.body.appendChild(a);a.click();a.remove()}
 /* --- เชื่อมต่อ ANC --- */
 function loadAnc(){rpc('getAnc').then(function(r){S.fm.anc=r;render()}).catch(fail)}
