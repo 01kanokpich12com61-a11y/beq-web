@@ -906,7 +906,7 @@ return '<details style="margin:10px 0;'+st+'"'+(n?' open':'')+'><summary style="
 VIEWS.map(function(vn,v){return '<div class="lb">'+(v+1)+'. '+vn+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+
 [0,45,90].map(function(a,j){var k=VK[v]+'_'+a,x=g[k];
 return '<div style="position:relative"><label class="ph gc'+(x?' f':'')+'" style="cursor:pointer;position:relative;overflow:hidden;padding:2px;font-size:11px">'+(x?'<img src="data:image/jpeg;base64,'+x+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'<span>'+ANG[j]+'</span>')+'<input class="vh" type="file" accept="image/*,.heic,.heif" data-ang="'+i+'|'+k+'" aria-label="'+esc(vn+' '+ANG[j])+'"></label>'+
-(x?'<button type="button" data-a="rmg" data-s="'+i+'" data-k="'+k+'" aria-label="ลบ" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#8a1c1c;color:#fff;cursor:pointer;line-height:1;padding:0">×</button>':'')+'</div>'}).join('')+'</div>'}).join('')+'</details>'}
+(x?'<button type="button" data-a="pvg" data-s="'+i+'" data-k="'+k+'" aria-label="ดูรูปขยาย" style="position:absolute;bottom:4px;left:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;padding:0;font-size:15px;z-index:3">🔍</button><button type="button" data-a="rmg" data-s="'+i+'" data-k="'+k+'" aria-label="ลบ" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#8a1c1c;color:#fff;cursor:pointer;line-height:1;padding:0;z-index:3">×</button>':'')+'</div>'}).join('')+'</div>'}).join('')+'</details>'}
 function pickAng(el){var p=el.dataset.ang.split('|'),s=+p[0],key=p[1],f=el.files[0];el.value='';if(!f||isVid(f))return;
 toast('กำลังย่อรูป...');comp(f).then(function(x){S.up.g[s][key]=x;render()}).catch(function(e){toast('อ่านรูปไม่ได้: '+((e&&e.message)||''))})}
 /* ====== รายการตัวเลือก: หมวดงานล็อกไว้ ส่วนตัวเลือกอื่นมาจากแท็บ Options (แก้ในหน้า "จัดการฟอร์ม") ====== */
@@ -937,7 +937,7 @@ fuInjection:'',
 fuOther:'',
 dm:''}}
 function nSel(u){var n=u.xb.length+u.xv.length;for(var i=0;i<3;i++)n+=u.b[i].length+u.v[i].length+Object.keys(u.g[i]).length;return n}
-function nfm(){return{tab:'sum',days:30,fld:'tech',sum:null,scan:null,imp:{text:'',res:null,busy:''},anc:null,ancRes:null,chk:null,busy:''}}
+function nfm(){return{tab:'sum',days:30,fld:'tech',sum:null,scan:null,imp:{text:'',res:null,busy:'',mode:'d0'},anc:null,ancRes:null,chk:null,busy:''}}
 var S={sg:[],staff:[],syncing:0,u:null,err:'',lu:'',view:'search',cur:null,q:'',cases:[],people:[],pg:{},up:nu(),busy:'',rep:null,rng:12,rf:'',rt:'',rs:'',rd:'',cust:0,hist:null,hd:30,hf:'',ht:'',sec:null,sd:30,aud:null,usr:null,dv:'',ov:'',fm:nfm()};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function $(i){return document.getElementById(i)}
@@ -1105,6 +1105,12 @@ k=d.t+'|'+(d.s===undefined?'':d.s)+'|'+d.i;
 if(d.t==='v'){var f=(d.s===undefined?u.xv:u.v[+d.s])[+d.i];if(!f)return;
 var url=URL.createObjectURL(f);LB.list=[{id:'pvv',label:f.name,pre:1}];LB.i=0;$('lb').hidden=false;$('lbi').textContent=f.name;$('lbp').hidden=$('lbnx').hidden=true;$('lbd').hidden=true;
 $('lbc').innerHTML='<video controls autoplay playsinline src="'+url+'"></video>';return}
+if(!items.length)return;
+items.forEach(function(x,i){if(x.key===k)cur=i});
+LB.list=items;LB.i=cur;$('lb').hidden=false;lbShow()}
+function pvgOpen(s,k){var g=S.up.g,items=[],cur=0;
+VK.forEach(function(vk,v){[0,45,90].forEach(function(a){var key=vk+'_'+a;
+for(var z=0;z<3;z++){var x=(g[z]||{})[key];if(x&&z===+s){items.push({id:'pvg'+items.length,label:VIEWS[v]+' '+ANG[[0,45,90].indexOf(a)],src:'data:image/jpeg;base64,'+x,key:key})}}})});
 if(!items.length)return;
 items.forEach(function(x,i){if(x.key===k)cur=i});
 LB.list=items;LB.i=cur;$('lb').hidden=false;lbShow()}
@@ -1640,17 +1646,23 @@ row.push(f);if(ne(row))rows.push(row);
 if(rows.length<2)return[];var h=rows[0].map(function(x){return x.trim()});
 return rows.slice(1).map(function(r){var o={};h.forEach(function(k,j){if(k)o[k]=(r[j]||'').trim()});return o})}
 function fmImp(){var i=S.fm.imp,r=i.res,n=0;try{n=parseTable(i.text).length}catch(e){}
-return '<section class="card" style="margin-bottom:14px"><h2>นำเข้าข้อมูลเคสย้อนหลัง (ยังไม่มีรูป)</h2><p class="sub" style="font-size:13px">นำเข้าเป็นเคส Day0 พร้อมสร้างคนไข้ใหม่ถ้ายังไม่มี และสร้างนัด follow-up ที่ยังไม่ถึงกำหนด เคสที่ซ้ำ (OPD + วันปลูก + หมวดงาน) จะข้าม ภายหลังอัปรูปเข้าเคสเดิมได้ตามปกติ คอลัมน์ที่ต้องมี: HN, วันปลูก (day0) (และชื่อคนไข้ถ้า HN ยังไม่อยู่ในระบบ) รูปแบบวันที่ 2026-10-05 หรือ 5/10/2569 ใช้ได้ ไฟล์ CSV ต้องเป็น UTF-8</p><div class="ac2" style="margin-bottom:10px"><label class="btn" style="cursor:pointer;position:relative">เลือกไฟล์ CSV / Excel<input class="vh" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" data-imf="1"></label><button class="btn" data-a="itpl">ดาวน์โหลดแม่แบบ</button></div><label class="lb" for="im_t">หรือวางข้อมูลจาก Excel/Sheets (แถวแรกเป็นหัวคอลัมน์)</label><textarea class="in" id="im_t" data-imt="1" rows="6" style="width:100%" placeholder="HN,ชื่อ,เซลล์,แพทย์,วันปลูก (day0),หมวดงาน,เทคนิค">'+esc(i.text)+'</textarea><div class="note" style="margin:12px 0">'+(n?'พร้อมนำเข้า '+n+' แถว':'ยังไม่มีข้อมูล')+'</div><div class="ac2"><button class="btn" data-a="idry"'+(i.busy?' disabled':'')+'>ตรวจก่อนนำเข้า</button><button class="btn p" data-a="irun"'+(i.busy?' disabled':'')+'>'+(i.busy||'นำเข้าจริง')+'</button></div></section>'+(r?impRes(r,r.dry?'ผลการตรวจ (ยังไม่ได้บันทึก)':'ผลการนำเข้า'):'')}
-function impRes(r,t){return '<section class="card"><h2>'+t+'</h2><div class="kg"><div class="card kpi"><b>'+r.vs+'</b><span>เคสที่เพิ่ม</span></div><div class="card kpi"><b>'+r.pt+'</b><span>คนไข้ใหม่</span></div><div class="card kpi"><b>'+r.dup+'</b><span>ซ้ำ (ข้าม)</span></div><div class="card kpi"><b>'+r.fu+'</b><span>นัด follow-up ที่สร้าง</span></div></div>'+(r.err.length?'<div class="note" style="background:var(--bdb);color:var(--bdt)"><b>ผิดพลาด '+r.err.length+' แถว</b><br>'+r.err.slice(0,30).map(esc).join('<br>')+'</div>':'<div class="note">ไม่พบแถวที่ผิดพลาด</div>')+'</section>'}
+return '<section class="card" style="margin-bottom:14px"><h2>นำเข้าข้อมูลเคสย้อนหลัง (ยังไม่มีรูป)</h2>'
++'<div style="margin:6px 0 10px"><span class="lb" style="margin-top:0">ต้องการนำเข้า</span>'+[['d0','นำเข้า Day0'],['fu','นำเข้า F/U (อัปโหลดรูป F/U)']].map(function(t){return '<button type="button" class="chip'+(i.mode===t[0]?' on':'')+'" data-a="imode" data-r="'+t[0]+'">'+t[1]+'</button>'}).join('')+'<div class="tg">'+(i.mode==='fu'?'F/U: คอลัมน์ที่ต้องมี HN และ ระยะ (เช่น 7 วัน, 3 เดือน) ถ้า HN ตรงกับในระบบ ระบบดึงวันปลูก หมวดงาน เทคนิค ฯลฯ จาก Day0 มาให้ ถ้าไม่ตรงจะเพิ่มคนไข้ใหม่ (ต้องมีชื่อคนไข้และวันที่ปลูก)':'Day0: คอลัมน์ที่ต้องมี HN และ วันปลูก (day0) ถ้า HN ไม่ตรงจะเพิ่มคนไข้ใหม่ (ต้องมีชื่อคนไข้)')+'</div></div>'
++'<p class="sub" style="font-size:13px">เคสที่ซ้ำ (OPD + วันปลูก + หมวดงาน + ระยะ) จะข้าม ภายหลังอัปรูปเข้าเคสเดิมได้ตามปกติ รูปแบบวันที่ 2026-10-05 หรือ 5/10/2569 ใช้ได้ รองรับ CSV (UTF-8) และ Excel (.xlsx/.xls) ระบบอ่านชีตแรกของไฟล์</p>'
++'<div class="ac2" style="margin-bottom:10px"><label class="btn" style="cursor:pointer;position:relative">เลือกไฟล์ CSV / Excel<input class="vh" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" data-imf="1"></label><button class="btn" data-a="itpl">ดาวน์โหลดแม่แบบ</button></div>'
++'<label class="lb" for="im_t">หรือวางข้อมูลจาก Excel/Sheets (แถวแรกเป็นหัวคอลัมน์)</label><textarea class="in" id="im_t" data-imt="1" rows="6" style="width:100%" placeholder="HN,ชื่อ,เซลล์,แพทย์,วันปลูก (day0),หมวดงาน,เทคนิค">'+esc(i.text)+'</textarea><div class="note" style="margin:12px 0">'+(n?'พร้อมนำเข้า '+n+' แถว':'ยังไม่มีข้อมูล')+'</div><div class="ac2"><button class="btn" data-a="idry"'+(i.busy?' disabled':'')+'>ตรวจก่อนนำเข้า</button><button class="btn p" data-a="irun"'+(i.busy?' disabled':'')+'>'+(i.busy||'นำเข้าจริง')+'</button></div></section>'+(r?impRes(r,r.dry?'ผลการตรวจ (ยังไม่ได้บันทึก)':'ผลการนำเข้า'):'')}
+function impRes(r,t){return '<section class="card"><h2>'+t+'</h2><div class="kg"><div class="card kpi"><b>'+r.vs+'</b><span>'+(r.mode==='fu'?'แถว F/U ที่เพิ่ม':'เคสที่เพิ่ม')+'</span></div><div class="card kpi"><b>'+(r.ex||0)+'</b><span>HN เดิมในระบบ</span></div><div class="card kpi"><b>'+r.pt+'</b><span>คนไข้ใหม่</span></div><div class="card kpi"><b>'+r.dup+'</b><span>ซ้ำ (ข้าม)</span></div><div class="card kpi"><b>'+r.fu+'</b><span>'+(r.mode==='fu'?'นัดที่ปิดเป็นถ่ายแล้ว':'นัด follow-up ที่สร้าง')+'</span></div></div>'+(r.err.length?'<div class="note" style="background:var(--bdb);color:var(--bdt)"><b>ผิดพลาด '+r.err.length+' แถว</b><br>'+r.err.slice(0,30).map(esc).join('<br>')+'</div>':'<div class="note">ไม่พบแถวที่ผิดพลาด</div>')+'</section>'}
 function runImp(dry){var i=S.fm.imp,rows;try{rows=parseTable(i.text||'')}catch(e){toast(e.message);return}
 if(!rows.length){toast('ไม่พบข้อมูล ต้องมีหัวคอลัมน์และอย่างน้อย 1 แถว');return}
 if(!dry&&!confirm('นำเข้า '+rows.length+' แถว?'))return;
-var tot={dry:dry,pt:0,vs:0,dup:0,fu:0,err:[]},B=200,off=0;i.res=null;i.busy='กำลังนำเข้า 0/'+rows.length;render();
+var tot={dry:dry,mode:i.mode,pt:0,ex:0,vs:0,dup:0,fu:0,err:[]},B=200,off=0;i.res=null;i.busy='กำลังนำเข้า 0/'+rows.length;render();
 function nx(){if(off>=rows.length){i.busy='';i.res=tot;render();toast(dry?'ตรวจเสร็จ':'นำเข้าเสร็จ');return Promise.resolve()}
-return rpc('importRows',[rows.slice(off,off+B),dry,off]).then(function(r){tot.pt+=r.pt;tot.vs+=r.vs;tot.dup+=r.dup;tot.fu+=r.fu;tot.err=tot.err.concat(r.err);off+=B;i.busy='กำลังนำเข้า '+Math.min(off,rows.length)+'/'+rows.length;render();return nx()})}
+return rpc('importRows',[rows.slice(off,off+B),dry,off,i.mode]).then(function(r){tot.pt+=r.pt;tot.ex+=(r.ex||0);tot.vs+=r.vs;tot.dup+=r.dup;tot.fu+=r.fu;tot.err=tot.err.concat(r.err);off+=B;i.busy='กำลังนำเข้า '+Math.min(off,rows.length)+'/'+rows.length;render();return nx()})}
 nx().catch(function(e){i.busy='';fail(e);render()})}
-function dlTpl(){var t='เวลาที่ส่ง,เลข OPD,ชื่อคนไข้,ปลูกผมย้ายราก,บริเวณที่ทำ,ปลูกด้วย stem cell,งานฉีดและอื่นๆ,วันที่ปลูก,ประเภทเคส,เซลล์,แพทย์,ผู้ถ่าย,ตรวจสอบโดย,ผู้ส่ง,จำนวนไฟล์,สถานะ,ที่มา,โฟลเดอร์ภาพ\n2026-10-05 10:30,HN000012345678,สมชาย ใจดี,DHI,ผม,,,2026-10-05,ฟลูรีวิว,somying,นพ.ตัวอย่าง,somying,somying,somying,45,,Facebook,https://drive.google.com/drive/folders/1ik0X5ySft1PPdENQ5_KUiZr5nTqUHJw8\n';
-var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv'}));a.download='beq-import-template.csv';document.body.appendChild(a);a.click();a.remove()}
+function dlTpl(){var fu=S.fm.imp.mode==='fu',t=fu
+?'เลข OPD,ชื่อคนไข้,ระยะ,วันที่ปลูก,วันที่เข้ารับบริการ,พบแพทย์,ผู้ถ่าย,ตรวจสอบโดย,ผู้ส่ง,จำนวนไฟล์,โฟลเดอร์ภาพ\nHN000012345678,สมชาย ใจดี,3 เดือน,2026-10-05,2027-01-05,พบแพทย์,somying,somying,somying,12,\n'
+:'เวลาที่ส่ง,เลข OPD,ชื่อคนไข้,ปลูกผมย้ายราก,บริเวณที่ทำ,ปลูกด้วย stem cell,งานฉีดและอื่นๆ,วันที่ปลูก,ประเภทเคส,เซลล์,แพทย์,ผู้ถ่าย,ตรวจสอบโดย,ผู้ส่ง,จำนวนไฟล์,สถานะ,ที่มา,โฟลเดอร์ภาพ\n2026-10-05 10:30,HN000012345678,สมชาย ใจดี,DHI,ผม,,,2026-10-05,ฟลูรีวิว,somying,นพ.ตัวอย่าง,somying,somying,somying,45,,Facebook,https://drive.google.com/drive/folders/1ik0X5ySft1PPdENQ5_KUiZr5nTqUHJw8\n';
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv'}));a.download=fu?'beq-import-fu-template.csv':'beq-import-template.csv';document.body.appendChild(a);a.click();a.remove()}
 /* --- เชื่อมต่อ ANC --- */
 function loadAnc(){rpc('getAnc').then(function(r){S.fm.anc=r;render()}).catch(fail)}
 function fmAnc(){var a=S.fm.anc,f=S.fm;if(!a)return '<p class="sub">กำลังโหลด...</p>';var r=f.ancRes,out='';
@@ -1705,6 +1717,7 @@ rpc('changeMyAccount',[{oldPw:o,newUsername:un,newPw:n1}]).then(function(r){S.lu
 .catch(function(x){er.textContent=(x&&x.message)||'เกิดข้อผิดพลาด';if(x&&x.message&&x.message.indexOf('SESSION_EXPIRED')>-1)fail(x)})
 .then(function(){bt.disabled=false;bt.textContent='บันทึก'})};
 if(a==='pv'){pvOpen(d);return}
+if(a==='pvg'){e.preventDefault();e.stopPropagation();pvgOpen(d.s,d.k);return}
 if(S.view==='fu'&&!(S.up.lk===2&&!S.up.pt)&&(a==='ar'||a==='sub'))return;
 if(a==='go')go(d.v);
 else if(a==='pickhn')pickSg(d.h);
@@ -1752,6 +1765,7 @@ else if(a==='fscan'){S.fm.scan=null;S.fm.busy='scan';render();rpc('scanDay0').th
 else if(a==='fmerge'){var m={};document.querySelectorAll('[data-sg]').forEach(function(c){if(c.checked){(m[c.dataset.sg]=m[c.dataset.sg]||[]).push(c.value)}});if(!Object.keys(m).length){toast('ไม่ได้เลือกรายการ');return}rpc('mergeOptions',[m]).then(function(r){setOpts(r.opts);S.ov=r.ov;S.fm.scan=null;toast('เพิ่มเข้ารายการแล้ว');render()}).catch(fail)}
 else if(a==='freset'){if(confirm('คืนค่ารายการตัวเลือกทั้งหมดเป็นค่าเริ่มต้นของระบบ? (ตัวเลือกที่เพิ่มเองจะหาย แต่ข้อมูลที่อัปโหลดแล้วไม่เปลี่ยน)'))rpc('resetOptions').then(function(r){setOpts(r.opts);S.ov=r.ov;S.fm.scan=null;toast('คืนค่าเริ่มต้นแล้ว');render()}).catch(fail)}
 else if(a==='itpl')dlTpl();
+else if(a==='imode'){S.fm.imp.mode=d.r;S.fm.imp.res=null;render()}
 else if(a==='idry')runImp(true);
 else if(a==='irun')runImp(false);
 else if(a==='ansave'||a==='antest'||a==='ansync'){var vals={url:$('an_u').value,header:$('an_h').value,token:$('an_t').value,auto:$('an_a').checked};
