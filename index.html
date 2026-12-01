@@ -862,8 +862,9 @@ html[data-theme="dark"] .rx svg polygon[fill^="rgba(63,255,176"]{fill:rgba(63,25
 }
 /* ===== ฉากคริสต์มาส: ต้นสน (ขวาล่าง) + ซานต้าขี่ควายลากเลื่อน ===== */
 #xm{position:fixed;inset:0;z-index:11;pointer-events:none;overflow:hidden;--acc:0}
-#xm[hidden]{display:none}
-@media print{#xm{display:none}}
+#xm[hidden],#xmf[hidden]{display:none}
+#xmf{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+@media print{#xm,#xmf{display:none}}
 .xt{position:absolute;right:0;bottom:0;width:clamp(190px,24vw,340px);aspect-ratio:200/266}
 .xt svg,.xt canvas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 @media(max-width:760px){.xt{width:140px}}
@@ -877,13 +878,12 @@ html[data-theme="dark"] .rx svg polygon[fill^="rgba(63,255,176"]{fill:rgba(63,25
 @keyframes xrot{to{transform:rotate(360deg)}}
 .xl{animation:xb 1.5s ease-in-out infinite}
 @keyframes xb{0%,100%{opacity:.35}50%{opacity:1}}
-.xf{position:absolute;left:0;top:11vh;width:clamp(210px,26vw,340px);aspect-ratio:360/150;animation:xf 36s linear infinite;will-change:transform}
-@keyframes xf{0%{transform:translateX(-380px)}58%,100%{transform:translateX(calc(100vw + 40px))}}
+.xf{position:absolute;left:0;top:0;width:clamp(210px,26vw,340px);aspect-ratio:360/150;visibility:hidden;will-change:transform}
 .xf svg{width:100%;height:100%;overflow:visible;animation:xbob 2.4s ease-in-out infinite}
 @keyframes xbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
 .xlg{transform-box:fill-box;transform-origin:50% 0;animation:xlg .7s ease-in-out infinite alternate}
 @keyframes xlg{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
-@media(max-width:760px){.xf{width:210px;top:9vh}}
+@media(max-width:760px){.xf{width:210px}}
 </style>
 </style>
 </head>
@@ -2055,7 +2055,7 @@ function snowRun(){
   else{cv.style.display='none';cx.clearRect(0,0,W,H)}
 }
 /* ---------- ฉากคริสต์มาส (เปิด/ปิดพร้อมปุ่มหิมะ) ---------- */
-var xm=null,xc=null,xcx=null,xcw=0,xT0=0,xfl=[],XP=70000;
+var xm=null,xf=null,xc=null,xcx=null,xcw=0,xT0=0,xfl=[],XP=70000;
 function xmStar(R,r){var p=[];for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;p.push((q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1))}return 'M'+p.join('L')+'Z'}
 function xmSurf(x){var d=Math.abs(x-100),y=250;
   if(d<=38)y=Math.min(y,42+d*1.526);if(d<=56)y=Math.min(y,72+d*1.536);if(d<=78)y=Math.min(y,106+d*1.487);return y}
@@ -2100,18 +2100,42 @@ function xmBuild(){
   '<path d="M152 84Q168 82 165 68M40 84Q26 84 28 70" stroke="#ffc107" stroke-width="3" fill="none" stroke-linecap="round"/>'+
   '<path d="M34 128L150 128Q172 128 168 106M70 116V128M122 116V128" stroke="#ffc107" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
   xm=document.createElement('div');xm.id='xm';xm.setAttribute('aria-hidden','true');
-  xm.innerHTML='<div class="xf">'+sl+'</div><div class="xt">'+tree+'<canvas></canvas></div>';
-  document.body.appendChild(xm);xc=xm.querySelector('canvas');xcx=xc.getContext('2d');xcw=0;xT0=0;xfl=[];
+  xm.innerHTML='<div class="xt">'+tree+'<canvas></canvas></div>';
+  xf=document.createElement('div');xf.id='xmf';xf.setAttribute('aria-hidden','true');xf.innerHTML='<div class="xf">'+sl+'</div>';
+  document.body.appendChild(xf);document.body.appendChild(xm);xc=xm.querySelector('canvas');xcx=xc.getContext('2d');xcw=0;xT0=0;xfl=[];
 }
 function xmSize(){var d=Math.min(2,window.devicePixelRatio||1),w=xc.clientWidth;if(!w)return;xcw=w;
   xc.width=w*d;xc.height=w*266/200*d;xcx.setTransform(w/200*d,0,0,w/200*d,0,0)}
 function xmAuth(){var n=document.getElementById('nav');return !document.querySelector('#mn .lg')&&!!n&&n.children.length>0}
-function xmShow(on){if(on&&!xm)xmBuild();if(xm){var was=!xm.hidden;xm.hidden=!on;if(on&&!was){xT0=0;xfl=[]}}}
+function xmShow(on){if(on&&!xm)xmBuild();if(xm){var was=!xm.hidden;xm.hidden=!on;xf.hidden=!on;if(on&&!was){xT0=0;xfl=[];xfS.t0=0;xfS.gap=0}}}
 function xmSync(){xmShow(snowOn&&xmAuth())}
 new MutationObserver(xmSync).observe(document.getElementById('mn'),{childList:true,subtree:true});
 new MutationObserver(xmSync).observe(document.getElementById('nav'),{childList:true});
+var xfS={t0:0,gap:0,p:-1,dir:1,dur:15000,y0:.2};
+var XPAT=[
+ {y:.2,d:15000,f:function(u,W,H){return [0,Math.sin(u*12.566)*H*.06]}},
+ {y:.38,d:14000,f:function(u,W,H){return [0,-Math.sin(u*3.1416)*H*.16]}},
+ {y:.34,d:20000,f:function(u,W,H){var R=Math.min(W,H)*.14,w=(u-.35)/.3,f=w>0&&w<1?w*6.2832:0;return [R*Math.sin(f),-R*(1-Math.cos(f))]},loop:1},
+ {y:.08,d:17000,f:function(u,W,H){return [0,u*H*.45+Math.sin(u*18.85)*H*.02]}},
+ {y:.36,d:16000,f:function(u,W,H){return [0,-Math.sin(u*6.2832)*H*.2]}}
+];
+function xmFly(ts){
+  var e=xf&&xf.firstChild;if(!e)return;var S=xfS;
+  if(!S.t0){var n=XPAT.length;S.p=(S.p+1+Math.floor(Math.random()*(n-1)))%n;S.dir=Math.random()<.5?1:-1;
+    S.dur=XPAT[S.p].d+Math.random()*3000;S.t0=ts+S.gap;S.gap=2500+Math.random()*3500}
+  var u=(ts-S.t0)/S.dur;
+  if(u<0){e.style.visibility='hidden';return}
+  if(u>1){S.t0=0;e.style.visibility='hidden';return}
+  var P=XPAT[S.p],W=window.innerWidth,H=window.innerHeight,w=e.offsetWidth||260,L=W+2*w;
+  function pos(q){var o=P.f(q,W,H);return [(S.dir>0?-w+q*L:W+w-q*L)+o[0]*S.dir,H*P.y+o[1]]}
+  var a=pos(u),b=pos(Math.min(1,u+.004)),dx=b[0]-a[0],dy=b[1]-a[1];
+  var ang=(S.dir>0?Math.atan2(dy,dx):Math.atan2(-dy,-dx))*57.2958*(P.loop?1:.6);
+  e.style.visibility='visible';
+  e.style.transform='translate('+a[0].toFixed(1)+'px,'+a[1].toFixed(1)+'px) rotate('+ang.toFixed(1)+'deg) scaleX('+S.dir+')';
+}
 function xmTick(ts){
   if(!xT0)xT0=ts;
+  xmFly(ts);
   var ph=((ts-xT0)%XP)/XP,acc=ph<.72?ph/.72:ph<.84?1:ph<.94?1-(ph-.84)/.10:0,melt=ph>=.84&&ph<.94;
   if(xc.clientWidth!==xcw)xmSize();
   xm.style.setProperty('--acc',acc.toFixed(3));
