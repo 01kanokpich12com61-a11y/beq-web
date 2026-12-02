@@ -1157,6 +1157,9 @@ function phList(){return S.view==='fu'?uniq(salesN().concat(btN())):salesN()}
 function rvList(){return uniq(salesN().concat(docN()))}
 function sel(k,l,a,ph){var v=S.up[k],req=({phg:1,rv:1,snd:1})[k]?rq(k):'';return '<div><label class="lb" for="f_'+k+'">'+l+'</label><select id="f_'+k+'" class="in'+req+'" style="width:100%" data-k="'+k+'">'+(ph?'<option value="">'+ph+'</option>':'')+a.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></div>'}
 function gv(k,a){return S.up[k]||a[0]||''}
+/* ตัวเลือกหลายอัน เก็บเป็นข้อความคั่นด้วย ", " ในช่องเดียว (เหมือนช่องบริเวณ) */
+function mlist(v){return String(v||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
+function mchips(k,lb,opts,cls){var cur=mlist(S.up[k]),all=cur.filter(function(x){return opts.indexOf(x)<0}).concat(opts);return '<div'+(cls?' class="'+cls+'"':'')+' style="grid-column:1/-1"><span class="lb">'+lb+' (เลือกได้หลายอัน)</span>'+all.map(function(t,i){return '<button type="button" class="chip'+(cur.indexOf(t)>-1?' on':'')+'" data-a="mt" data-k="'+k+'" data-v="'+esc(t)+'">'+(cur.indexOf(t)>-1?'✓ ':'')+esc(t)+'</button>'}).join('')+'</div>'}
 /* สถานะช่องบังคับของหน้า F/U: คืนคลาสสี (ว่าง = แดง, กรอกแล้ว = เขียว) */
 function aoReq(){var u=S.up;return (u.fuInjection||String(u.fuOther||'').trim())?' req-ok':' req-m'}
 function rq(k){if(S.view!=='fu')return '';var u=S.up,v;
@@ -1246,20 +1249,13 @@ return '<h1>'+ttl+'</h1><p class="sub">'+(fu?'เลือกระยะ Follow
 (u.ao?'✓ ':'')+'คนไข้มารับบริการเพิ่มเติม</button>'+
 (u.ao?
 '<div class="fg" style="margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))">'+
-'<div>'+ 
-'<label class="lb" for="f_fuInjection">งานฉีดอื่นๆ</label>'+
-'<select class="in'+aoReq()+'" id="f_fuInjection" data-k="fuInjection" style="width:100%">'+
-'<option value="">— เลือกงานฉีด —</option>'+
-TECH[2].map(function(t){
-return '<option value="'+esc(t)+'"'+(u.fuInjection===t?' selected':'')+'>'+esc(t)+'</option>';
-}).join('')+
-'</select></div>'+
+mchips('fuInjection','งานฉีดอื่นๆ',TECH[2])+
 '<div>'+
 '<label class="lb" for="f_fuOther">บริการอื่นๆ / นอกเหนือจากรายการ</label>'+
 '<input class="in" id="f_fuOther" data-k="fuOther" value="'+esc(u.fuOther)+'" placeholder="ระบุบริการอื่นๆ ที่ทำ" maxlength="200" autocomplete="off">'+
 '</div></div>'
 :'')+
-'</div>':'')+(h0?sel('tech',fu&&!isNew?'เทคนิคปลูกย้ายราก':'เทคนิคปลูกย้ายราก',TECH[0].indexOf(u.tech)<0&&u.tech?[u.tech].concat(TECH[0]):TECH[0],'— ไม่ระบุ —'):'')+(h2?(fu&&!isNew?ro('เทคนิคงานฉีดและอื่นๆ (จาก Day0)',u.tech2||'-'):sel('tech2','เทคนิคงานฉีดและอื่นๆ',TECH[2])):'')+sel('phg',phLb,phList(),'— เลือกชื่อ —')+sel('rv',rvLb,rvList(),'— เลือกชื่อ —')+ro('ผู้ส่ง (ล็อกตามผู้ล็อกอิน)',S.u.name)+((h0||h1)?(fu&&!isNew?ro('ช่องทางติดต่อเข้ามา (จาก Day0)',u.ch)+ro('รู้จักเราจาก (จาก Day0)',u.kn)+ro('สัญชาติ (จาก Day0)',u.nat):sel('ch','ช่องทางติดต่อเข้ามา',CH)+sel('kn','รู้จักเราจาก',KN)+sel('nat','สัญชาติ',NAT)):'')+'</div></section><section class="card c2">'+(day0?(simple?'<h2>รูป/วิดีโอ</h2>'+simpleBox:'<h2>รูป/วิดีโอ Day0</h2><div class="g3" style="margin-bottom:12px">'+slots+'</div>'+extraBox):'<h2>รูป/วิดีโอของระยะนี้</h2>'+guideHtml(0,REQFU_ANG)+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+th+'</div><div class="ac2"><label class="btn" style="display:inline-block;position:relative;cursor:pointer">'+ico('cam')+' เพิ่มรูป<input class="vh" type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" multiple data-fl="x"></label><label class="btn" style="display:inline-block;position:relative;cursor:pointer">'+ico('vid')+' เพิ่มวิดีโอ ('+u.xv.length+' / '+MAXVN+')<input class="vh" type="file" accept="video/*" multiple data-fl="x"></label></div>')+'<h2 style="margin-top:14px">ไฟล์ในระยะนี้ <span style="color:var(--mu);font-weight:400">'+tot+((day0&&!simple)?'':' / '+MAXFU+' (รูป '+MAXFUP+' + วิดีโอ '+MAXVN+')')+'</span></h2><div class="pg"><i style="width:'+Math.min(100,tot/((day0&&!simple)?90:MAXFU)*100)+'%"></i></div><button class="btn p" style="width:100%" data-a="send"'+(S.busy?' disabled':'')+'>'+(S.busy||'ส่งไฟล์')+'</button></section></div>'}
+'</div>':'')+(h0?sel('tech',fu&&!isNew?'เทคนิคปลูกย้ายราก':'เทคนิคปลูกย้ายราก',TECH[0].indexOf(u.tech)<0&&u.tech?[u.tech].concat(TECH[0]):TECH[0],'— ไม่ระบุ —'):'')+(h2?(fu&&!isNew?ro('เทคนิคงานฉีดและอื่นๆ (จาก Day0)',u.tech2||'-'):mchips('tech2','เทคนิคงานฉีดและอื่นๆ',TECH[2])):'')+sel('phg',phLb,phList(),'— เลือกชื่อ —')+sel('rv',rvLb,rvList(),'— เลือกชื่อ —')+ro('ผู้ส่ง (ล็อกตามผู้ล็อกอิน)',S.u.name)+((h0||h1)?(fu&&!isNew?ro('ช่องทางติดต่อเข้ามา (จาก Day0)',u.ch)+ro('รู้จักเราจาก (จาก Day0)',u.kn)+ro('สัญชาติ (จาก Day0)',u.nat):sel('ch','ช่องทางติดต่อเข้ามา',CH)+sel('kn','รู้จักเราจาก',KN)+sel('nat','สัญชาติ',NAT)):'')+'</div></section><section class="card c2">'+(day0?(simple?'<h2>รูป/วิดีโอ</h2>'+simpleBox:'<h2>รูป/วิดีโอ Day0</h2><div class="g3" style="margin-bottom:12px">'+slots+'</div>'+extraBox):'<h2>รูป/วิดีโอของระยะนี้</h2>'+guideHtml(0,REQFU_ANG)+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+th+'</div><div class="ac2"><label class="btn" style="display:inline-block;position:relative;cursor:pointer">'+ico('cam')+' เพิ่มรูป<input class="vh" type="file" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp" multiple data-fl="x"></label><label class="btn" style="display:inline-block;position:relative;cursor:pointer">'+ico('vid')+' เพิ่มวิดีโอ ('+u.xv.length+' / '+MAXVN+')<input class="vh" type="file" accept="video/*" multiple data-fl="x"></label></div>')+'<h2 style="margin-top:14px">ไฟล์ในระยะนี้ <span style="color:var(--mu);font-weight:400">'+tot+((day0&&!simple)?'':' / '+MAXFU+' (รูป '+MAXFUP+' + วิดีโอ '+MAXVN+')')+'</span></h2><div class="pg"><i style="width:'+Math.min(100,tot/((day0&&!simple)?90:MAXFU)*100)+'%"></i></div><button class="btn p" style="width:100%" data-a="send"'+(S.busy?' disabled':'')+'>'+(S.busy||'ส่งไฟล์')+'</button></section></div>'}
 /* หน้า F/U: ดึงข้อมูลจาก Day0 ล่าสุดของคนไข้ (วันปลูก หมวดงาน ประเภท เทคนิค บริเวณ ประเภทเคส ช่องทาง รู้จักเราจาก สัญชาติ) เพื่อให้ไฟล์เข้าโฟลเดอร์เคสเดิม */
 function resetCarry(){var u=S.up;u.ch='';u.kn='';u.nat='';u.tech='';u.tech2='';u.rn='';u.cats=[0];u.sub=0;u.ar=[0];u.plant=today();u.type=''}
 function fuFill(x){var d=x.visits.filter(function(v){return v.stage==='Day0'}),l=d[d.length-1];if(!l)return;
@@ -1497,7 +1493,7 @@ if(!/^\d{4}-\d{2}-\d{2}$/.test(u.svc))er.push('กรอกวันที่เ
 if(!/^\d{4}-\d{2}-\d{2}$/.test(u.plant))er.push('กรอกวันที่ปลูกผมให้ครบ (วว/ดด/ปปปป)');
 if(er.length){toast(er.join(' · '));return}
 var vq=[];if(day0)u.v.forEach(function(a,z){a.forEach(function(f){vq.push({f:f,slot:z})})});u.xv.forEach(function(f){vq.push({f:f,slot:-1})});
-var meta={hn:'HN'+u.hn,svcDate:u.svc,plantDate:u.plant,cat:catStr(),sub:h1?SUBS[1][u.sub]:'',tech:h0?(u.tech||''):'',tech2:h2?gv('tech2',TECH[2]):'',rn:(h0||h1)?String((fu&&!isNew&&hasD0)?u.rn:(+u.rn||rnAuto())):'',stage:curStage(),areas:h0?u.ar.map(function(i){return AREAS[i]}):[],type:gv('type',TYPES),ch:(h0||h1)?((fu&&!isNew)?u.ch:gv('ch',CH)):'',kn:(h0||h1)?((fu&&!isNew)?u.kn:gv('kn',KN)):'',nat:(h0||h1)?((fu&&!isNew)?u.nat:gv('nat',NAT)):'',photographer:u.phg,
+var meta={hn:'HN'+u.hn,svcDate:u.svc,plantDate:u.plant,cat:catStr(),sub:h1?SUBS[1][u.sub]:'',tech:h0?(u.tech||''):'',tech2:h2?(S.up.tech2||''):'',rn:(h0||h1)?String((fu&&!isNew&&hasD0)?u.rn:(+u.rn||rnAuto())):'',stage:curStage(),areas:h0?u.ar.map(function(i){return AREAS[i]}):[],type:gv('type',TYPES),ch:(h0||h1)?((fu&&!isNew)?u.ch:gv('ch',CH)):'',kn:(h0||h1)?((fu&&!isNew)?u.kn:gv('kn',KN)):'',nat:(h0||h1)?((fu&&!isNew)?u.nat:gv('nat',NAT)):'',photographer:u.phg,
 reviewer:u.rv,
 doctorMet:fu?u.dm:'',
 fuInjection:fu?u.fuInjection:'',
@@ -1853,6 +1849,7 @@ else if(a==='cat'){var w0=smp(u.cats),ci=+d.i,k2=u.cats.indexOf(ci);if(k2>-1){if
 else if(a==='sub'){u.sub=+d.i;render()}
 else if(a==='ao'){u.ao=u.ao?0:1;render()}
 else if(a==='dm'){u.dm=d.r;render()}
+else if(a==='mt'){var mk=d.k,ml=mlist(S.up[mk]),mi=ml.indexOf(d.v);mi>-1?ml.splice(mi,1):ml.push(d.v);S.up[mk]=ml.join(', ');render()}
 else if(a==='ar'){var i=+d.i,k=u.ar.indexOf(i);k>-1?u.ar.splice(k,1):u.ar.push(i);render()}
 else if(a==='rmxb'){u.xb.splice(+d.i,1);render()}
 else if(a==='rmxv'){u.xv.splice(+d.i,1);render()}
@@ -2108,7 +2105,8 @@ function xmSize(){var d=Math.min(2,window.devicePixelRatio||1),w=xc.clientWidth;
   xc.width=w*d;xc.height=w*266/200*d;xcx.setTransform(w/200*d,0,0,w/200*d,0,0)}
 function xmAuth(){var n=document.getElementById('nav');return !document.querySelector('#mn .lg')&&!!n&&n.children.length>0}
 function xmShow(on){if(on&&!xm)xmBuild();if(xm){var was=!xm.hidden;xm.hidden=!on;xf.hidden=!on;if(on&&!was){xT0=0;xfl=[];xfS.t0=0;xfS.gap=0}}}
-function xmSync(){xmShow(snowOn&&xmAuth())}
+function xmSync(){xmShow(snowOn&&xmAuth()&&innerWidth>760)}   // มือถือ/จอแคบ: ซ่อนต้นคริสต์มาส
+window.addEventListener('resize',xmSync);
 new MutationObserver(xmSync).observe(document.getElementById('mn'),{childList:true,subtree:true});
 new MutationObserver(xmSync).observe(document.getElementById('nav'),{childList:true});
 var xfS={t0:0,gap:0,p:-1,dir:1,dur:15000,y0:.2};
