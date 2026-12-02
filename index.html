@@ -863,6 +863,14 @@ html[data-theme="dark"] .rx svg polygon[fill^="rgba(63,255,176"]{fill:rgba(63,25
 /* ===== ฉากคริสต์มาส: ต้นสน (ขวาล่าง) + ซานต้าขี่ควายลากเลื่อน ===== */
 #xm{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--acc:0}
 #xm[hidden],#xmf[hidden]{display:none}
+#xm{display:none!important}   /* เอาต้นคริสต์มาสออก (ซานต้ายังอยู่) */
+/* มือถือ: แถบเมนูล่างไม่ลอยตามจอ — ไปอยู่ท้ายหน้า ต้องเลื่อนลงสุดถึงจะเห็น */
+@media(max-width:760px){
+.app{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+.sb{position:static!important;order:2;width:100%!important;height:auto!important;margin:0 0 env(safe-area-inset-bottom,0px)}
+.mn{order:1;padding-bottom:26px!important}
+#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+}
 #xmf{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 @media print{#xm,#xmf{display:none}}
 .xt{position:absolute;right:0;bottom:0;width:clamp(190px,24vw,340px);aspect-ratio:200/266}
@@ -2105,7 +2113,7 @@ function xmSize(){var d=Math.min(2,window.devicePixelRatio||1),w=xc.clientWidth;
   xc.width=w*d;xc.height=w*266/200*d;xcx.setTransform(w/200*d,0,0,w/200*d,0,0)}
 function xmAuth(){var n=document.getElementById('nav');return !document.querySelector('#mn .lg')&&!!n&&n.children.length>0}
 function xmShow(on){if(on&&!xm)xmBuild();if(xm){var was=!xm.hidden;xm.hidden=!on;xf.hidden=!on;if(on&&!was){xT0=0;xfl=[];xfS.t0=0;xfS.gap=0}}}
-function xmSync(){xmShow(snowOn&&xmAuth()&&innerWidth>760)}   // มือถือ/จอแคบ: ซ่อนต้นคริสต์มาส
+function xmSync(){xmShow(snowOn&&xmAuth())}
 window.addEventListener('resize',xmSync);
 new MutationObserver(xmSync).observe(document.getElementById('mn'),{childList:true,subtree:true});
 new MutationObserver(xmSync).observe(document.getElementById('nav'),{childList:true});
