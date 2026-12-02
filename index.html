@@ -863,7 +863,7 @@ html[data-theme="dark"] .rx svg polygon[fill^="rgba(63,255,176"]{fill:rgba(63,25
 /* ===== ฉากคริสต์มาส: ต้นสน (ขวาล่าง) + ซานต้าขี่ควายลากเลื่อน ===== */
 #xm{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--acc:0}
 #xm[hidden],#xmf[hidden]{display:none}
-#xm{display:none!important}   /* เอาต้นคริสต์มาสออก (ซานต้ายังอยู่) */
+@media(max-width:760px){#xm{display:none!important}}   /* มือถือ: ซ่อนต้นคริสต์มาส (คอมยังเห็น ซานต้าอยู่ทุกจอ) */
 /* มือถือ: แถบเมนูล่างไม่ลอยตามจอ — ไปอยู่ท้ายหน้า ต้องเลื่อนลงสุดถึงจะเห็น */
 @media(max-width:760px){
 .app{display:flex!important;flex-direction:column!important;align-items:stretch!important}
