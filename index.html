@@ -1977,7 +1977,7 @@ else if(k==='hn'){var dg=t.value.replace(/\D/g,'').slice(0,12);if(t.value!==dg)t
 if(was){S.up.pt=null;S.up.lk=0;if(S.view==='fu')resetCarry();render()}
 if(dg.length===12){S.sg=[];SGI=-1;sgShow();doLookup()}
 else{clearTimeout(SGT);if(!dg){S.sg=[];SGI=-1;sgShow()}else SGT=setTimeout(function(){rpc('suggestHn',[dg]).then(function(r){if(S.up.hn===dg){S.sg=r||[];SGI=-1;sgShow()}}).catch(function(){})},300)}}
-else if(k==='dob'){if(t.type==='date')return;var dg=t.value.replace(/\\D/g,'').slice(0,8),o=dg;if(dg.length>4)o=dg.slice(0,2)+'/'+dg.slice(2,4)+'/'+dg.slice(4);else if(dg.length>2)o=dg.slice(0,2)+'/'+dg.slice(2);t.value=o;S.up.dob=o;var z=dobIso(o),ae=$('dob_age');if(ae)ae.textContent=z?'= '+ageAt(z,today())+' ปี':'เลือกวันเกิดจากปฏิทิน';return}
+else if(k==='dob'){if(t.type==='date')return;var dg=t.value.replace(/\D/g,'').slice(0,8),o=dg;if(dg.length>4)o=dg.slice(0,2)+'/'+dg.slice(2,4)+'/'+dg.slice(4);else if(dg.length>2)o=dg.slice(0,2)+'/'+dg.slice(2);t.value=o;S.up.dob=o;var z=dobIso(o),ae=$('dob_age');if(ae)ae.textContent=z?'= '+ageAt(z,today())+' ปี':'เลือกวันเกิดจากปฏิทิน';return}
 else if(k==='fn'||k==='ln'||k==='mn'||k==='stage'||k==='an'||k==='rn')S.up[k]=t.value
 else if(t.dataset.imt)S.fm.imp.text=t.value});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
