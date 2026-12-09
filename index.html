@@ -985,7 +985,7 @@ function rpc(fn,a,ms){
   return fetch(API_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
     .then(function(r){clearTimeout(tm);return r.json()})
     .then(function(j){if(!j.ok)throw new Error(j.error);return j.data})
-    .catch(function(e){clearTimeout(tm);if(e&&e.name==='AbortError'){var te=new Error('เซิร์ฟเวอร์ตอบช้าเกินไป ลองใหม่อีกครั้ง');te.tmo=1;throw te}throw e});
+    .catch(function(e){clearTimeout(tm);if(e&&e.name==='AbortError'){var te=new Error('เซิร์ฟเวอร์ตอบช้าเกินไป ('+fn+') ลองใหม่อีกครั้ง');te.tmo=1;throw te}throw e});
 }
 function rpcR(fn,a,n,ms){n=n===undefined?3:n;return rpc(fn,a,ms).catch(function(e){
 var m=(e&&e.message)||'';
@@ -1522,7 +1522,7 @@ u.xb.forEach(function(x){jobs.push({x:1,idx:base+(++xi),b64:x})});
 var wl=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}
 function relWl(){try{wl&&wl.release()}catch(e){}}
 S.busy='เตรียมข้อมูล...';render();upStart();
-rpc('submitVisit',[meta]).then(function(r){vid=r.vid;
+rpc('submitVisit',[meta],330000).then(function(r){vid=r.vid;
 var batches=[];for(var i=0;i<jobs.length;i+=3)batches.push(jobs.slice(i,i+3));
 var pr={},pd=0,pdB=0,totB=0;
 jobs.forEach(function(x){totB+=x.b64.length*.75});vq.forEach(function(x){totB+=x.f.size});
@@ -1531,12 +1531,12 @@ var upd=function(){var vb=0,vd=0;for(var j=0;j<vq.length;j++){vb+=(pr[j]||0)*vq[
   setBusy('กำลังส่ง '+pc+'%');
   upProg(pc,jobs.length?'รูป '+pd+'/'+jobs.length:'',vq.length?'วิดีโอ '+vd+'/'+vq.length:'')};
 upd();
-var pPhotos=pool(batches,3,function(bt){return rpcR('putPhotos',[{vid:vid,items:bt.map(function(x){return{slot:x.x?-1:x.slot,idx:x.idx,tag:x.tag||'',b64:x.b64}})}],4,240000).then(function(){pd+=bt.length;bt.forEach(function(x){pdB+=x.b64.length*.75});upd()})});
+var pPhotos=pool(batches,2,function(bt){return rpcR('putPhotos',[{vid:vid,items:bt.map(function(x){return{slot:x.x?-1:x.slot,idx:x.idx,tag:x.tag||'',b64:x.b64}})}],4,240000).then(function(){pd+=bt.length;bt.forEach(function(x){pdB+=x.b64.length*.75});upd()})});
 var pVideos=pool(vq,3,function(x,k){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()})});
 var fails=[];
 var guard=function(p){return p.catch(function(e){fails.push(e);return null})};
 return Promise.all([guard(pPhotos),guard(pVideos)]).then(function(){if(fails.length)throw fails[0]})})
-.then(function(){upProg(99,'กำลังตรวจนับไฟล์ใน Drive','');return rpc('doneVisit',[vid])})
+.then(function(){upProg(99,'กำลังตรวจนับไฟล์ใน Drive','');return rpcR('doneVisit',[vid],2,300000).catch(function(e){if(String((e&&e.message)||'').indexOf('SESSION_EXPIRED')>-1)throw e;return {status:'ส่งไฟล์ครบแล้ว (ระบบกำลังนับไฟล์)',total:null}})})
 .then(function(res){relWl();S.busy='';var k=fu?{phg:'',rv:'',snd:''}:{phg:u.phg,rv:u.rv,snd:u.snd};S.up=nu(S.view);S.up.phg=k.phg;S.up.rv=k.rv;S.up.snd=k.snd;render();upProg(100,'เสร็จแล้ว','');upDone(meta,res);S.dv='';refresh()})
 .catch(function(e){setBusy('กำลังนับไฟล์...');upProg(99,'กำลังตรวจนับไฟล์','');var fin=vid?rpc('doneVisit',[vid]).catch(function(){}):Promise.resolve();fin.then(function(){relWl();S.busy='';S.dv='';refresh();render();var m=(e&&e.message)||'';if(m.indexOf('SESSION_EXPIRED')>-1){upHide();fail(e)}else upFail(m)})})}
 /* ---------- รายงาน ---------- */
