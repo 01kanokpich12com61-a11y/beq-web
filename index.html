@@ -1435,16 +1435,19 @@ function xput(url,blob,s,e,size,onp){
     x.open('PUT',url);
     x.setRequestHeader('Content-Range','bytes '+s+'-'+(e-1)+'/'+size);
     x.timeout=120000;
-    x.upload.onprogress=function(ev){if(ev.lengthComputable)onp(ev.loaded)};
-    x.onload=function(){(x.status===308||x.status===200||x.status===201)?ok(x.status):no(new Error('HTTP '+x.status))};
-    x.onerror=function(){no(new Error('NET'))};
-    x.ontimeout=function(){no(new Error('TIMEOUT'))};
+    /* [แก้ 2026-12] ถ้าค้าง ไม่มีความคืบหน้าเลย 20 วินาที ให้ยกเลิกทันที (เดิมรอจนครบเวลา แล้วค่อยไปทางสำรอง) */
+    var last=Date.now(),wd=setInterval(function(){if(Date.now()-last>20000){clearInterval(wd);x.abort();no(new Error('STALL'))}},3000);
+    var end=function(){clearInterval(wd)};
+    x.upload.onprogress=function(ev){last=Date.now();if(ev.lengthComputable){onp(ev.loaded);if(ev.loaded>=ev.total)last+=40000}};   /* ส่งครบก้อนแล้ว รอเซิร์ฟเวอร์ตอบได้อีก 60 วินาที */
+    x.onload=function(){end();(x.status===308||x.status===200||x.status===201)?ok(x.status):no(new Error('HTTP '+x.status))};
+    x.onerror=function(){end();no(new Error('NET'))};
+    x.ontimeout=function(){end();no(new Error('TIMEOUT'))};
     x.send(blob)})}
 function upDirect(f,url,cb){
   var size=f.size;
   /* [แก้ 2026-12] ก้อนไหนส่งไม่สำเร็จ ลองส่งก้อนนั้นซ้ำ 2 ครั้งก่อน (เดิมเริ่มใหม่ทั้งไฟล์ผ่านเซิร์ฟเวอร์ทันที ซึ่งช้ามาก) */
   function put(s,e,n){return xput(url,f.slice(s,e),s,e,size,function(l){cb(Math.min(.99,(s+l)/size))}).catch(function(err){
-    if(n>0)return new Promise(function(r){setTimeout(r,2000)}).then(function(){return put(s,e,n-1)});throw err})}
+    if(n>0&&err&&err.message!=='STALL')return new Promise(function(r){setTimeout(r,2000)}).then(function(){return put(s,e,n-1)});throw err})}
   function next(s){
     if(s>=size)return Promise.resolve();
     var e=Math.min(s+DCH,size);
@@ -1464,6 +1467,7 @@ function upVideo(f,slot,vid,cb){
   function relay(){
     var m=Object.assign({relay:1},meta);
     return rpc('startVideo',[m]).then(function(r){return upRelay(f,(r&&r.id)||r,cb)})}
+  if(f.size<=16777216)return relay();   /* [แก้ 2026-12] วิดีโอไม่เกิน 16 MB ส่งผ่านเซิร์ฟเวอร์เลย (ทางตรงเข้า Drive ค้างบ่อย ดูจาก Log) */
   return rpc('startVideo',[Object.assign({origin:o},meta)]).then(function(r){
     if(r&&r.url)return upDirect(f,r.url,cb).catch(function(){cb(0);return relay()}); /* ส่งตรงไม่สำเร็จ -> เริ่มใหม่ผ่านเซิร์ฟเวอร์อัตโนมัติ */
     return upRelay(f,(r&&r.id)||r,cb)})}
