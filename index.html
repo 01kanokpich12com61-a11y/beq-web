@@ -1428,13 +1428,13 @@ pool(im,heicN?1:2,function(f){
 }).catch(fail)}
 function readB64(bl){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=function(){no(new Error('อ่านวิดีโอไม่ได้'))};r.readAsDataURL(bl)})}
 function setBusy(t){S.busy=t;var bt=document.querySelector('[data-a="send"]');if(bt){bt.textContent=t;bt.disabled=true}}
-var DCH=33554432; /* 32 MB = 128 x 256 KB */
+var DCH=8388608; /* [แก้ 2026-12] 8 MB = 32 x 256 KB (ก้อนเล็กลง เน็ตมือถือหลุดแล้วส่งซ้ำเฉพาะก้อนนั้น) */
 function xput(url,blob,s,e,size,onp){
   return new Promise(function(ok,no){
     var x=new XMLHttpRequest();
     x.open('PUT',url);
     x.setRequestHeader('Content-Range','bytes '+s+'-'+(e-1)+'/'+size);
-    x.timeout=300000;
+    x.timeout=120000;
     x.upload.onprogress=function(ev){if(ev.lengthComputable)onp(ev.loaded)};
     x.onload=function(){(x.status===308||x.status===200||x.status===201)?ok(x.status):no(new Error('HTTP '+x.status))};
     x.onerror=function(){no(new Error('NET'))};
@@ -1442,10 +1442,13 @@ function xput(url,blob,s,e,size,onp){
     x.send(blob)})}
 function upDirect(f,url,cb){
   var size=f.size;
+  /* [แก้ 2026-12] ก้อนไหนส่งไม่สำเร็จ ลองส่งก้อนนั้นซ้ำ 2 ครั้งก่อน (เดิมเริ่มใหม่ทั้งไฟล์ผ่านเซิร์ฟเวอร์ทันที ซึ่งช้ามาก) */
+  function put(s,e,n){return xput(url,f.slice(s,e),s,e,size,function(l){cb(Math.min(.99,(s+l)/size))}).catch(function(err){
+    if(n>0)return new Promise(function(r){setTimeout(r,2000)}).then(function(){return put(s,e,n-1)});throw err})}
   function next(s){
     if(s>=size)return Promise.resolve();
     var e=Math.min(s+DCH,size);
-    return xput(url,f.slice(s,e),s,e,size,function(l){cb(Math.min(.99,(s+l)/size))}).then(function(st){
+    return put(s,e,2).then(function(st){
       if(e<size&&st!==308)throw new Error('early');
       if(e>=size&&st===308)throw new Error('incomplete');
       cb(e/size);return next(e)})}
@@ -1525,7 +1528,7 @@ var wl=null;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(
 function relWl(){try{wl&&wl.release()}catch(e){}}
 S.busy='เตรียมข้อมูล...';render();upStart();
 rpc('submitVisit',[meta],330000).then(function(r){vid=r.vid;
-var batches=[];for(var i=0;i<jobs.length;i+=3)batches.push(jobs.slice(i,i+3));
+var batches=[];for(var i=0;i<jobs.length;i+=4)batches.push(jobs.slice(i,i+4));
 var pr={},pd=0,pdB=0,totB=0;
 jobs.forEach(function(x){totB+=x.b64.length*.75});vq.forEach(function(x){totB+=x.f.size});
 var upd=function(){var vb=0,vd=0;for(var j=0;j<vq.length;j++){vb+=(pr[j]||0)*vq[j].f.size;if((pr[j]||0)>=1)vd++}
