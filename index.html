@@ -77,6 +77,7 @@ tr:hover td{background:rgba(31,92,58,.05)}
 /* ===== ดูรูปขนาดใหญ่ + เลื่อนดูรูปถัดไป/ก่อนหน้า ===== */
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px;overscroll-behavior:contain;touch-action:none;-webkit-user-select:none;user-select:none}#lb[hidden]{display:none}
 #lbc img,.thb img{pointer-events:none;-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
+#lbwm{position:absolute;inset:0;z-index:1;pointer-events:none;background-repeat:repeat}
 @media print{#lb,.gal{display:none!important}}
 #lbc{width:100%;height:100%;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 #lbc img,#lbc video{max-width:100%;max-height:100%;border-radius:8px;object-fit:contain;cursor:default}
@@ -900,6 +901,7 @@ html[data-theme="dark"] .rx svg polygon[fill^="rgba(63,255,176"]{fill:rgba(63,25
 <div id="lb" hidden role="dialog" aria-label="ดูไฟล์ขนาดใหญ่">
 <button class="lbb" id="lbx" type="button" aria-label="ปิด">✕</button>
 <a class="lbb" id="lbd" href="#" target="_blank" rel="noopener" hidden>เปิดใน Google Drive ↗</a>
+<div id="lbwm" aria-hidden="true"></div>
 <button class="lbb" id="lbp" type="button" aria-label="ไฟล์ก่อนหน้า">‹</button>
 <div id="lbc"></div>
 <button class="lbb" id="lbnx" type="button" aria-label="ไฟล์ถัดไป">›</button>
@@ -1093,11 +1095,13 @@ function lbOpen(vid,id){var g=S.pg[vid];if(!g||g==='load'||!g.length)return;LB.l
 function lbClose(){var o=$('lb');if(o){o.hidden=true;$('lbc').innerHTML='';LB.list=[]}}
 function lbGo(d){var n=LB.list.length;if(n<2)return;LB.i=(LB.i+d+n)%n;lbShow()}
 /* ไม่มีปุ่มดาวน์โหลดในระบบ: ผู้มีสิทธิ์ดาวน์โหลดต้องเข้า Google Drive เท่านั้น */
+function wmSet(){var w=$('lbwm');if(!w)return;var t=((S.u&&S.u.name)||'')+' · '+new Date().toISOString().slice(0,10);t=t.replace(/&/g,'&amp;').replace(/</g,'&lt;');w.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='300' height='180'><text x='150' y='90' text-anchor='middle' transform='rotate(-25 150 90)' font-size='15' font-family='sans-serif' fill='rgba(255,255,255,0.22)'>"+t+'</text></svg>')+'")'}
 function lbFb(){var it=LB.list[LB.i];if(it){it.med='';lbShow()}}
 function preN(n){[1,-1,2].forEach(function(dd){var q=LB.list[(LB.i+dd+n)%n];
 if(n>1&&q&&!q.vid&&!q.src){if(q.med){(new Image()).src=q.med}else if(!IMGC[q.id])rpc('getMedium',[q.id]).then(function(x){if(x)lbCache(q.id,x)}).catch(function(){})}})}
 function lbShow(){var it=LB.list[LB.i],o=$('lbc'),n=LB.list.length;if(!it)return;
 $('lbi').textContent=(LB.i+1)+' / '+n+(it.label?' · '+it.label:'');$('lbp').hidden=$('lbnx').hidden=n<2;
+wmSet();
 var dl=$('lbd');dl.hidden=!S.u.dl||!!it.src;dl.href='https://drive.google.com/file/d/'+it.id+'/view';
 if(it.src){o.innerHTML='<img alt="ก่อนส่ง" src="'+it.src+'">';return}
 if(it.vid){lbVideo(it,o);return}
@@ -1539,7 +1543,7 @@ var fails=[];
 var guard=function(p){return p.catch(function(e){fails.push(e);return null})};
 return Promise.all([guard(pPhotos),guard(pVideos)]).then(function(){if(fails.length)throw fails[0]})})
 .then(function(){upProg(99,'กำลังตรวจนับไฟล์ใน Drive','');return rpcR('doneVisit',[vid],2,300000).catch(function(e){if(String((e&&e.message)||'').indexOf('SESSION_EXPIRED')>-1)throw e;return {status:'ส่งไฟล์ครบแล้ว (ระบบกำลังนับไฟล์)',total:null}})})
-.then(function(res){window.__draftClear&&__draftClear();relWl();S.busy='';var k=fu?;var k=fu?{phg:'',rv:'',snd:''}:{phg:u.phg,rv:u.rv,snd:u.snd};S.up=nu(S.view);S.up.phg=k.phg;S.up.rv=k.rv;S.up.snd=k.snd;render();upProg(100,'เสร็จแล้ว','');upDone(meta,res);S.dv='';refresh()})
+.then(function(res){relWl();S.busy='';var k=fu?{phg:'',rv:'',snd:''}:{phg:u.phg,rv:u.rv,snd:u.snd};S.up=nu(S.view);S.up.phg=k.phg;S.up.rv=k.rv;S.up.snd=k.snd;render();upProg(100,'เสร็จแล้ว','');upDone(meta,res);S.dv='';refresh()})
 .catch(function(e){setBusy('กำลังนับไฟล์...');upProg(99,'กำลังตรวจนับไฟล์','');var fin=vid?rpc('doneVisit',[vid]).catch(function(){}):Promise.resolve();fin.then(function(){relWl();S.busy='';S.dv='';refresh();render();var m=(e&&e.message)||'';if(m.indexOf('SESSION_EXPIRED')>-1){upHide();fail(e)}else upFail(m)})})}
 /* ---------- รายงาน ---------- */
 function loadRep(){var o={from:S.rf,to:S.rt,sales:S.rs,doctor:S.rd};if(!S.cust){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-S.rng+1);o.from=ymd(d);o.to=today()}
@@ -1888,7 +1892,7 @@ else if(a==='uadd'){rpc('addUser',[{username:$('u_u').value,name:$('u_n').value,
 else if(a==='udel'){if(confirm('ลบผู้ใช้ '+d.u+' ?'))rpc('delUser',[d.u]).then(loadUsr).catch(fail)}
 else if(a==='upw'){var p2=prompt('ตั้งรหัสผ่านใหม่ให้ '+d.u+' (อย่างน้อย 8 ตัวอักษร)');if(p2===null)return;rpc('setPassword',[d.u,p2]).then(function(){toast('ตั้งรหัสผ่านใหม่แล้ว');loadUsr()}).catch(fail)}
 else if(a==='pw')accOpen();
-else if(a==='out'){window.__draftWipe&&__draftWipe();rpc('logout').catch(function(){}).then(function(){TOKEN=null;resetAll();loginView()})}
+else if(a==='out'){rpc('logout').catch(function(){}).then(function(){TOKEN=null;resetAll();loginView()})}
 /* ----- จัดการฟอร์ม ----- */
 else if(a==='ftab'){S.fm.tab=d.t;render();fmEnter()}
 else if(a==='edreload'){if(!S.fm.ed||!Object.keys(S.fm.ed.chg).length||confirm('ทิ้งช่องที่แก้แต่ยังไม่บันทึก?'))loadEd()}
@@ -2182,54 +2186,6 @@ snowRun();
   }
   new MutationObserver(center).observe(nav,{childList:true});
   window.addEventListener('resize',center);
-})();
-</script>
-<script>
-/* ฉบับร่างอัปโหลด: เก็บใน IndexedDB (ข้อมูลที่กรอก + รูปที่ย่อแล้ว) กู้คืนอัตโนมัติหลังรีเฟรช/ปิดแอป */
-(function(){
-  var DB='beq_draft',ST='d',KEEP=['hn','fn','mn','ln','dob','gd','sl','dr','svc','plant','cats','sub','tech2','rn','ar','stage','tech','type','ch','kn','nat','phg','rv','ao','an','fuInjection','fuOther','dm'];
-  function open(){return new Promise(function(ok,no){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
-  function tx(m,fn){return open().then(function(db){return new Promise(function(ok,no){var t=db.transaction(ST,m),s=t.objectStore(ST),q=fn(s);t.oncomplete=function(){ok(q&&q.result)};t.onerror=function(){no(t.error)}})})}
-  function key(v){return (S.u?S.u.name:'')+'|'+v}
-  function snap(){
-    var u=S.up,o={};KEEP.forEach(function(k){o[k]=u[k]});
-    o.b=u.b;o.g=u.g;o.xb=u.xb;o.t=Date.now();return o}
-  function hasData(){var u=S.up;return nSel(u)>0||u.hn||u.fn||u.ln}
-  var tm=null;
-  function save(){
-    if(!S.u||(S.view!=='upload'&&S.view!=='fu'))return;
-    clearTimeout(tm);tm=setTimeout(function(){
-      if(!hasData()){tx('readwrite',function(s){return s.delete(key(S.view))}).catch(function(){});return}
-      tx('readwrite',function(s){return s.put(snap(),key(S.view))}).catch(function(){})},800)}
-  function clear(){return Promise.all(['upload','fu'].map(function(v){return tx('readwrite',function(s){return s.delete(key(v))}).catch(function(){})}))}
-  function wipeAll(){return open().then(function(db){var t=db.transaction(ST,'readwrite');t.objectStore(ST).clear()}).catch(function(){})}
-  window.__draftClear=clear;window.__draftWipe=wipeAll;
-
-  /* กู้คืนเมื่อเข้าหน้าอัปโหลด และยังไม่มีข้อมูลในฟอร์ม */
-  var restored={};
-  function restore(){
-    if(!S.u||(S.view!=='upload'&&S.view!=='fu')||hasData())return;
-    var v=S.view,rk=S.u.name+'|'+v;if(restored[rk])return;restored[rk]=1;
-    tx('readonly',function(s){return s.get(key(v))}).then(function(d){
-      if(!d||S.view!==v||hasData())return;
-      if(Date.now()-d.t>7*864e5){clear();return}              /* เก็บไว้ไม่เกิน 7 วัน */
-      var u=S.up;KEEP.forEach(function(k){if(d[k]!==undefined)u[k]=d[k]});
-      u.b=d.b||[[],[],[]];u.g=d.g||[{},{},{}];u.xb=d.xb||[];
-      toast('กู้คืนข้อมูลที่กรอกค้างไว้แล้ว (วิดีโอต้องเลือกใหม่)',5000);
-      render();
-      if(u.hn&&u.hn.length===12)doLookup();                    /* ค้นข้อมูลคนไข้ใหม่ */
-    }).catch(function(){})}
-
-  /* บันทึกทุกครั้งที่ฟอร์มเปลี่ยน */
-  document.addEventListener('input',save,true);
-  document.addEventListener('change',save,true);
-  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-a]'))save()},true);
-  window.addEventListener('pagehide',save);
-  document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
-
-  /* ตรวจว่าควรกู้คืนเมื่อหน้าเปลี่ยน */
-  new MutationObserver(function(){restore()}).observe(document.getElementById('mn'),{childList:true});
-  setTimeout(restore,1500);
 })();
 </script>
 </body>
