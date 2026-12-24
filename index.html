@@ -1528,8 +1528,8 @@ var upd=function(){var vb=0,vd=0;for(var j=0;j<vq.length;j++){vb+=(pr[j]||0)*vq[
   setBusy('กำลังส่ง '+pc+'%');
   upProg(pc,jobs.length?'รูป '+pd+'/'+jobs.length:'',vq.length?'วิดีโอ '+vd+'/'+vq.length:'')};
 upd();
-var pPhotos=pool(batches,2,function(bt){return rpcR('putPhotos',[{vid:vid,items:bt.map(function(x){return{slot:x.x?-1:x.slot,idx:x.idx,tag:x.tag||'',b64:x.b64}})}],4,240000).then(function(){pd+=bt.length;bt.forEach(function(x){u.sent[x.key]=1;pdB+=x.b64.length*.75});upd()})});
-var pVideos=pool(vq,2,function(x,k){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()}).catch(function(e){if(e&&String(e.message||'').indexOf('SESSION_EXPIRED')>-1)throw e;pr[k]=0;upd();return new Promise(function(r){setTimeout(r,3000)}).then(function(){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()})})}).then(function(r){u.sent[x.key]=1;return r})});
+var pPhotos=pool(batches,2,function(bt){return rpcR('putPhotos',[{vid:vid,items:bt.map(function(x){return{slot:x.x?-1:x.slot,idx:x.idx,tag:x.tag||'',b64:x.b64}})}],4,240000).then(function(){pd+=bt.length;bt.forEach(function(x){u.sent[x.key]=1;pdB+=x.b64.length*.75});upd();window.__draftSave&&__draftSave()})});
+var pVideos=pool(vq,2,function(x,k){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()}).catch(function(e){if(e&&String(e.message||'').indexOf('SESSION_EXPIRED')>-1)throw e;pr[k]=0;upd();return new Promise(function(r){setTimeout(r,3000)}).then(function(){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()})})}).then(function(r){u.sent[x.key]=1;window.__draftSave&&__draftSave();return r})});
 var fails=[];
 var guard=function(p){return p.catch(function(e){fails.push(e);return null})};
 return Promise.all([guard(pPhotos),guard(pVideos)]).then(function(){if(fails.length)throw fails[0]})})
@@ -1826,7 +1826,7 @@ function onEnter(v){var m={forms:fmEnter,report:loadRep,hist:loadHist,sec:loadSe
 function go(v){if((v==='upload'||v==='fu')&&S.view!==v){var k0={phg:S.up.phg,rv:S.up.rv,snd:S.up.snd};S.up=nu(v);S.up.phg=k0.phg;S.up.rv=k0.rv;S.up.snd=k0.snd;S.view=v;
 if(S.up.phg&&phList().indexOf(S.up.phg)<0)S.up.phg='';if(S.up.rv&&rvList().indexOf(S.up.rv)<0)S.up.rv=''}
 S.view=v;render();window.scrollTo(0,0);onEnter(v)}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT'||t.tagName==='SELECT')return;var a=t.dataset.a,u=S.up,d=t.dataset;if(a.indexOf('rm')===0&&u&&u.sent)u.sentVid='';
+document.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t||t.tagName==='INPUT'||t.tagName==='SELECT')return;var a=t.dataset.a,u=S.up,d=t.dataset;
 function accOpen(){$('ac_u').value=S.lu||'';$('ac_n').value='';$('ac_n2').value='';$('ac_o').value='';$('ac_e').textContent='';$('acc').hidden=false;$('ac_o').focus()}
 function accClose(){$('acc').hidden=true;['ac_n','ac_n2','ac_o'].forEach(function(i){$(i).value=''})}
 $('ac_c').onclick=accClose;
@@ -2100,6 +2100,11 @@ snowRun();
   function clear(){return Promise.all(['upload','fu'].map(function(v){return tx('readwrite',function(s){return s.delete(key(v))}).catch(function(){})}))}
   function wipeAll(){return open().then(function(db){var t=db.transaction(ST,'readwrite');t.objectStore(ST).clear()}).catch(function(){})}
   window.__draftClear=clear;window.__draftWipe=wipeAll;
+  window.__draftSave=function(){
+  if(!S.u||(S.view!=='upload'&&S.view!=='fu'))return;
+  clearTimeout(tm);
+  tx('readwrite',function(s){return s.put(snap(),key(S.view))}).catch(function(){});
+};
 
   /* กู้คืนเมื่อเข้าหน้าอัปโหลด และยังไม่มีข้อมูลในฟอร์ม */
   var restored={};
