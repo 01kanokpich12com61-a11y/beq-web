@@ -916,10 +916,10 @@ st=need?(n>=need?'border:1px solid var(--gd);':'border:2px solid #c0392b;backgro
 return '<details style="margin:10px 0;'+st+'"'+((n||op)?' open':'')+'><summary style="cursor:pointer;font-weight:500">'+ico('list')+' ถ่ายตามมุมมาตรฐาน ('+n+' / 18)'+(need?' <span class="rq">* บังคับ</span>':'')+'</summary>'+(GUIDE?'<button type="button" class="lk" data-a="guide">ดูภาพตัวอย่าง</button>':'')+
 VIEWS.map(function(vn,v){return '<div class="lb">'+(v+1)+'. '+vn+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+
 [0,45,90].map(function(a,j){var k=VK[v]+'_'+a,x=g[k];
-return '<div style="position:relative"><label class="ph gc'+(x?' f':'')+'" style="cursor:pointer;position:relative;overflow:hidden;padding:2px;font-size:11px">'+(x?'<img src="data:image/jpeg;base64,'+x+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'<span>'+ANG[j]+'</span>')+'<input class="vh" type="file" accept="image/*,.heic,.heif" data-ang="'+i+'|'+k+'" aria-label="'+esc(vn+' '+ANG[j])+'"></label>'+
+return '<div style="position:relative"><label class="ph gc'+(x?' f':'')+'" style="cursor:pointer;position:relative;overflow:hidden;padding:2px;font-size:11px">'+(x?'<img src="'+psrc(x)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px">':'<span>'+ANG[j]+'</span>')+'<input class="vh" type="file" accept="image/*,.heic,.heif" data-ang="'+i+'|'+k+'" aria-label="'+esc(vn+' '+ANG[j])+'"></label>'+
 (x?'<button type="button" data-a="pvg" data-s="'+i+'" data-k="'+k+'" aria-label="ดูรูปขยาย" style="position:absolute;bottom:4px;left:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1;padding:0;font-size:15px;z-index:3">🔍</button><button type="button" data-a="rmg" data-s="'+i+'" data-k="'+k+'" aria-label="ลบ" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#8a1c1c;color:#fff;cursor:pointer;line-height:1;padding:0;z-index:3">×</button>':'')+'</div>'}).join('')+'</div>'}).join('')+'</details>'}
 function pickAng(el){var p=el.dataset.ang.split('|'),s=+p[0],key=p[1],f=el.files[0];el.value='';if(!f||isVid(f))return;
-toast('กำลังย่อรูป...');comp(f).then(function(x){S.up.g[s][key]=x;render()}).catch(function(e){toast('อ่านรูปไม่ได้: '+((e&&e.message)||''))})}
+toast('กำลังย่อรูป...');prepPhoto(f).then(function(x){S.up.g[s][key]=x;render()}).catch(function(e){toast('อ่านรูปไม่ได้: '+((e&&e.message)||''))})}
 /* ====== รายการตัวเลือก: หมวดงานล็อกไว้ ส่วนตัวเลือกอื่นมาจากแท็บ Options (แก้ในหน้า "จัดการฟอร์ม") ====== */
 var CATS=['Hair Transplant','Cell Therapy','Rejuvenation'],
 SUBS=[[],[],[]],TECH=[[],[],[]],AREAS=[],TYPES=[],CH=[],KN=[],NAT=[],GENDER=['ชาย','หญิง','LGBTQIA+','ไม่ระบุ'],OPTS=null,
@@ -1065,7 +1065,7 @@ function thPump(){while(THN<3&&THQ.length){var bt=THQ.splice(0,12);THN++;(functi
 var LB={list:[],i:0};
 function lbCache(id,x){if(Object.keys(IMGC).length>=40)IMGC={};IMGC[id]=x}
 function lbOpen(vid,id){var g=S.pg[vid];if(!g||g==='load'||!g.length)return;LB.list=g;LB.i=Math.max(0,g.map(function(p){return p.id}).indexOf(id));$('lb').hidden=false;lbShow()}
-function lbClose(){var o=$('lb');if(o){o.hidden=true;$('lbc').innerHTML='';LB.list=[]}}
+function lbClose(){pfree();var o=$('lb');if(o){o.hidden=true;$('lbc').innerHTML='';LB.list=[]}}
 function lbGo(d){var n=LB.list.length;if(n<2)return;LB.i=(LB.i+d+n)%n;lbShow()}
 /* ไม่มีปุ่มดาวน์โหลดในระบบ: ผู้มีสิทธิ์ดาวน์โหลดต้องเข้า Google Drive เท่านั้น */
 function lbFb(){var it=LB.list[LB.i];if(it){it.med='';lbShow()}}
@@ -1105,7 +1105,7 @@ if(LB.list[LB.i]===it){o.innerHTML=vHtml(url)}})
 .catch(function(e){if(LB.list[LB.i]===it)o.innerHTML='<p style="color:#fff">เปิดวิดีโอไม่ได้</p>';fail(e)})}
 /* ดูไฟล์ที่เลือกไว้ก่อนส่ง (ภาพ = base64 ในเครื่อง, วิดีโอ = blob ในเครื่อง) */
 function pvOpen(d){var u=S.up,items=[],cur=0,k;
-function addB(arr,t,s){arr.forEach(function(x,i){items.push({id:'pv'+items.length,label:'ก่อนส่ง',src:'data:image/jpeg;base64,'+x,key:t+'|'+(s===undefined?'':s)+'|'+i})})}
+function addB(arr,t,s){arr.forEach(function(x,i){items.push({id:'pv'+items.length,label:'ก่อนส่ง',src:pfull(x),key:t+'|'+(s===undefined?'':s)+'|'+i})})}
 if(S.view==='fu'||smp(u.cats))addB(u.xb,'x');else{u.b.forEach(function(a,s){addB(a,'b',s)});addB(u.xb,'x')}
 k=d.t+'|'+(d.s===undefined?'':d.s)+'|'+d.i;
 if(d.t==='v'){var f=(d.s===undefined?u.xv:u.v[+d.s])[+d.i];if(!f)return;
@@ -1116,7 +1116,7 @@ items.forEach(function(x,i){if(x.key===k)cur=i});
 LB.list=items;LB.i=cur;$('lb').hidden=false;lbShow()}
 function pvgOpen(s,k){var g=S.up.g,items=[],cur=0;
 VK.forEach(function(vk,v){[0,45,90].forEach(function(a){var key=vk+'_'+a;
-for(var z=0;z<3;z++){var x=(g[z]||{})[key];if(x&&z===+s){items.push({id:'pvg'+items.length,label:VIEWS[v]+' '+ANG[[0,45,90].indexOf(a)],src:'data:image/jpeg;base64,'+x,key:key})}}})});
+for(var z=0;z<3;z++){var x=(g[z]||{})[key];if(x&&z===+s){items.push({id:'pvg'+items.length,label:VIEWS[v]+' '+ANG[[0,45,90].indexOf(a)],src:pfull(x),key:key})}}})});
 if(!items.length)return;
 items.forEach(function(x,i){if(x.key===k)cur=i});
 LB.list=items;LB.i=cur;$('lb').hidden=false;lbShow()}
@@ -1190,7 +1190,7 @@ if(w1){
 if(cut)toast('มีไฟล์เกินจำนวนที่รับได้ ระบบตัดส่วนเกินออกแล้ว')}
 function smp(c){return S.view==='upload'&&c.indexOf(0)<0&&(c.indexOf(1)>-1||c.indexOf(2)>-1)}
 function xBoxHtml(){var u=S.up,nb=u.xb.length,nv2=u.xv.length,
-ths=u.xb.map(function(x,k){return '<span style="position:relative;display:inline-block;margin:0 6px 6px 0"><img class="th" data-a="pv" data-t="x" data-i="'+k+'" style="cursor:zoom-in" alt="" src="data:image/jpeg;base64,'+x+'">'+rmb('rmxb',k)+'</span>'}).join('')+u.xv.map(function(f,k){return '<span class="bd nt" style="display:inline-block;margin:0 6px 6px 0"><span data-a="pv" data-t="v" data-i="'+k+'" style="cursor:pointer">'+ico('vid')+' '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmxv" data-i="'+k+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join('');
+ths=u.xb.map(function(x,k){return '<span style="position:relative;display:inline-block;margin:0 6px 6px 0"><img class="th" data-a="pv" data-t="x" data-i="'+k+'" style="cursor:zoom-in" alt="" src="'+psrc(x)+'">'+rmb('rmxb',k)+'</span>'}).join('')+u.xv.map(function(f,k){return '<span class="bd nt" style="display:inline-block;margin:0 6px 6px 0"><span data-a="pv" data-t="v" data-i="'+k+'" style="cursor:pointer">'+ico('vid')+' '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmxv" data-i="'+k+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join('');
 return '<div class="card" style="padding:12px;box-shadow:none"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
 +'<label class="ph pk '+(nb?'f':'')+'">'+(nb?ico('cam')+'รูป '+nb+' ไฟล์<br>แตะเพื่อเพิ่มอีก':ico('cam')+'เพิ่มรูปภาพ')+'<input class="vh" type="file" accept="image/*,.heic,.heif" multiple data-fl="x" aria-label="เพิ่มรูปภาพ"></label>'
 +'<label class="ph pk '+(nv2?'f':'')+'">'+(nv2?ico('vid')+'วิดีโอ '+nv2+' / '+MAXVN+'<br>แตะเพื่อเพิ่มอีก':ico('vid')+'เลือกวิดีโอ<br>(สูงสุด '+MAXVN+' ไฟล์ · ไม่เกิน '+(MAXV/1048576)+' MB)')+'<input class="vh" type="file" accept="video/*" multiple data-fl="x" aria-label="เพิ่มวิดีโอ"></label></div>'
@@ -1215,7 +1215,7 @@ fGd=isNew?sel('gd','เพศ',GENDER,'— เลือกเพศ —'):ro('�
 fSales=hideSales?'':(isNew&&!sales?'<div><label class="lb" for="f_sl">เซลล์เจ้าของเคส</label><select id="f_sl" class="in" style="width:100%" data-k="sl"><option value="">— เลือกชื่อ —</option>'+sls.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===u.sl?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select></div>':ro(fu?'เซลล์เจ้าของเคส (จาก Day0)':'เซลล์เจ้าของเคส',found?pt.sales:(isNew?S.u.name:''))),
 fDoc=isNew?sel('dr','แพทย์',docs,'— เลือกแพทย์ —'):ro('แพทย์',found?pt.doctor:''),
 slots=(day0&&!simple)?SLOTS.map(function(t,i){var nb=u.b[i].length,nv2=u.v[i].length,n2=nb+nv2+gN(i),hv=ex?ex.c[i]:0,
-ths=u.b[i].map(function(x,k){return '<span style="position:relative;display:inline-block;margin:0 6px 6px 0"><img class="th" data-a="pv" data-t="b" data-s="'+i+'" data-i="'+k+'" style="cursor:zoom-in" alt="" src="data:image/jpeg;base64,'+x+'">'+rmb('rmsb',k,i)+'</span>'}).join('')+u.v[i].map(function(f,k){return '<span class="bd nt" style="display:inline-block;margin:0 6px 6px 0"><span data-a="pv" data-t="v" data-s="'+i+'" data-i="'+k+'" style="cursor:pointer">'+ico('vid')+' '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmsv" data-i="'+k+'" data-s="'+i+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join('');
+ths=u.b[i].map(function(x,k){return '<span style="position:relative;display:inline-block;margin:0 6px 6px 0"><img class="th" data-a="pv" data-t="b" data-s="'+i+'" data-i="'+k+'" style="cursor:zoom-in" alt="" src="'+psrc(x)+'">'+rmb('rmsb',k,i)+'</span>'}).join('')+u.v[i].map(function(f,k){return '<span class="bd nt" style="display:inline-block;margin:0 6px 6px 0"><span data-a="pv" data-t="v" data-s="'+i+'" data-i="'+k+'" style="cursor:pointer">'+ico('vid')+' '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmsv" data-i="'+k+'" data-s="'+i+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join('');
 return '<div class="card" style="padding:12px;box-shadow:none"><div style="font-weight:700;font-size:14px;margin-bottom:8px">'+t+(i===0?' <span class="rq">(บังคับ)</span>':'')+' <span style="color:var(--mu);font-weight:400">· '+(hv+n2)+' / 40</span></div>'
 +guideHtml(i,hv?0:REQD0[i])
 +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">'
@@ -1224,7 +1224,7 @@ return '<div class="card" style="padding:12px;box-shadow:none"><div style="font-
 +'<div style="margin-top:8px">'+ths+'</div></div>'}).join(''):'',
 simpleBox=simple?xBoxHtml():'',
 extraBox=(day0&&!simple&&(h1||h2))?'<div style="font-weight:700;font-size:14px;margin:4px 0 8px">รูป/วิดีโอ '+[h1?CATS[1]:'',h2?CATS[2]:''].filter(Boolean).join(' / ')+' <span style="color:var(--mu);font-weight:400">· '+((ex?ex.c[3]:0)+u.xb.length+u.xv.length)+' / 40</span></div>'+xBoxHtml():'',
-th=u.xb.map(function(x,i){return '<span style="position:relative;display:inline-block"><img class="th" data-a="pv" data-t="x" data-i="'+i+'" style="cursor:zoom-in" alt="" src="data:image/jpeg;base64,'+x+'">'+rmb('rmxb',i)+'</span>'}).join('')+u.xv.map(function(f,i){return '<span class="bd nt" style="align-self:center"><span data-a="pv" data-t="v" data-i="'+i+'" style="cursor:pointer">'+ico('vid')+' '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmxv" data-i="'+i+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join(''),
+th=u.xb.map(function(x,i){return '<span style="position:relative;display:inline-block"><img class="th" data-a="pv" data-t="x" data-i="'+i+'" style="cursor:zoom-in" alt="" src="'+psrc(x)+'">'+rmb('rmxb',i)+'</span>'}).join('')+u.xv.map(function(f,i){return '<span class="bd nt" style="align-self:center"><span data-a="pv" data-t="v" data-i="'+i+'" style="cursor:pointer">'+ico('vid')+' '+esc(f.name)+'</span> ('+(f.size/1048576).toFixed(1)+' MB) <button type="button" data-a="rmxv" data-i="'+i+'" aria-label="ลบ" style="border:0;background:none;color:#8a1c1c;cursor:pointer;font-weight:700">×</button></span>'}).join(''),
 ttl=fu?'อัปโหลดรูป F/U':(sales?'อัปโหลดรูป Day0 (เซลล์)':'อัปโหลดรูป Day0 (ก่อน/หลังวาดเส้น/หลังปลูกเสร็จ)'),
 phLb=fu?'ผู้ถ่าย (บังคับ)':'ผู้ถ่าย (เซลล์ · บังคับ)',rvLb='ตรวจสอบโดย (แพทย์/เซลล์ · บังคับ)';
 return '<h1>'+ttl+'</h1><p class="sub">'+(fu?'เลือกระยะ Follow-up แล้วอัปรูปหรือวิดีโอ ระบบดึงข้อมูลคนไข้ วันปลูก (day0) และข้อมูลจาก Day0 มาใส่ให้อัตโนมัติ ต้องเลือกชื่อผู้ถ่ายและผู้ตรวจสอบ':'อัปรูปหรือวิดีโอ Day0 ได้ทั้ง 3 ช่อง (ก่อนวาดเส้น บังคับ · หลังวาดเส้น · หลังปลูกเสร็จทันที) เลือกได้หลายไฟล์ ช่องละไม่เกิน 30 ไฟล์ (วิดีโอไม่เกิน '+MAXVN+' ไฟล์ต่อช่อง ไฟล์ละไม่เกิน '+(MAXV/1048576)+' MB) ต้องเลือกชื่อผู้ถ่ายและผู้ตรวจสอบ (เป็นเซลล์)')+'</p><div class="row" style="align-items:flex-start"><section class="card c3"><label class="lb" for="f_hn" style="margin-top:0">เลข OPD (HN + ตัวเลข 12 หลัก)</label><div style="display:flex;gap:8px"><span class="in" style="width:auto;flex:none;display:flex;align-items:center;font-weight:700;background:var(--ntb)">HN</span><input class="in'+rq('hn')+'" id="f_hn" data-k="hn" value="'+esc(u.hn)+'" placeholder="ตัวเลข 12 หลัก" inputmode="numeric" maxlength="12" autocomplete="off"></div><div class="tg" id="hn_c">'+u.hn.length+' / 12 หลัก</div><div id="hn_sg" onmousedown="event.preventDefault()">'+sgHtml()+'</div><div class="note" style="margin-top:12px">'+info+'</div><div class="fg">'+fFn+fMn+fLn+fAge+fGd+fSales+fDoc+'<div><label class="lb" for="f_svc">วันที่เข้ารับบริการ</label><div style="position:relative"><input class="in" id="f_svc" data-k="svcd" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" value="'+dmy(u.svc)+'" autocomplete="off" style="padding-right:56px"><span style="position:absolute;right:6px;top:6px;width:42px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--ntb);font-size:18px">'+ico('cal')+'<input type="date"id="f_svcp" value="'+u.svc+'" aria-label="เลือกวันที่จากปฏิทิน" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer"></span></div></div>'+'<div><label class="lb" for="f_plant">วันที่ปลูกผม'+(fu?' (ดึงจาก Day0 แก้ได้)':'')+'</label><div style="position:relative"><input class="in" id="f_plant" data-k="plantd" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" value="'+dmy(u.plant)+'" autocomplete="off" style="padding-right:56px"><span style="position:absolute;right:6px;top:6px;width:42px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--ntb);font-size:18px">'+ico('cal')+'<input type="date" id="f_plantp" value="'+u.plant+'" aria-label="เลือกวันที่ปลูกผมจากปฏิทิน" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer"></span></div></div>'+ro('วันที่ส่ง (ระบบใส่ให้)',dmy(today()))+fRn+'</div>'+(found&&pt.dob?ageLine(pt.dob,u.plant,u.svc):(isNew&&dobIso(u.dob)?ageLine(dobIso(u.dob),u.plant,u.svc):''))+(fu&&!isNew?ro('หมวดงาน (ล็อกจาก Day0)',catStr()):'<span class="lb">หมวดงาน (เลือกได้หลายอัน)</span>'+CATS.map(function(t,i){return '<button class="chip'+(cats.indexOf(i)>-1?' on':'')+'" data-a="cat" data-i="'+i+'">'+t+'</button>'}).join(''))+(h0?(fu&&!isNew?ro('บริเวณที่ทำ (จาก Day0)',u.ar.map(function(i){return AREAS[i]}).filter(Boolean).join(', ')):'<span class="lb">บริเวณที่ทำ (ปลูกย้ายราก)</span>'+AREAS.map(function(t,i){return '<button class="chip'+(u.ar.indexOf(i)>-1?' on':'')+'" data-a="ar" data-i="'+i+'">'+esc(t)+'</button>'}).join('')):'')+(h1?(fu&&!isNew?ro('ประเภท stem cell (จาก Day0)',u.sub):mchips('sub','ประเภท stem cell',SUBS[1])):'')+'<div class="fg">'+(h2?(fu&&!isNew?ro('เทคนิคงานฉีดและอื่นๆ (จาก Day0)',u.tech2):mchips('tech2','เทคนิคงานฉีดและอื่นๆ',TECH[2])):'')+(fu&&!isNew?ro('ประเภทเคส (จาก Day0)',u.type):sel('type','ประเภทเคส',TYPES))+(fu?'<div><label class="lb" for="f_stage">มา Follow-up วันไหน (ไม่บังคับ)</label><input class="in'+rq('stage')+'" id="f_stage" data-k="stage" value="'+esc(u.stage)+'" placeholder="เช่น 7 วัน หรือ 3 เดือน" autocomplete="off" maxlength="30"><div class="tg">'+(u.stage?(fuNorm(u.stage)?'จะบันทึกเป็น: Follow-up '+esc(fuNorm(u.stage)):'รูปแบบไม่ถูกต้อง ต้องเป็นตัวเลขตามด้วย วัน หรือ เดือน'):'ไม่บังคับ เช่น 1 วัน · 14 วัน · 1 เดือน · 6 เดือน')+'</div></div>':'')+(fu?'<div style="grid-column:1/-1"><span class="lb">พบแพทย์หรือไม่ <span class="rq">*</span></span>'+['พบแพทย์','ไม่พบแพทย์'].map(function(t){return '<button type="button" class="chip'+(u.dm===t?' on':'')+'" data-a="dm" data-r="'+t+'">'+t+'</button>'}).join('')+'</div>':'')+(fu?'<div style="grid-column:1/-1">'+
@@ -1255,6 +1255,26 @@ rpc('lookup',['HN'+dg]).then(function(x){if(S.up.hn===dg){S.up.pt=x;S.up.lk=2;if
 function pool(items,n,fn){var i=0,run=0,res=[],dead=false;return new Promise(function(ok,no){function nx(){if(dead)return;if(i>=items.length&&run===0){ok(res);return}
 while(run<n&&i<items.length){(function(k){run++;fn(items[k],k).then(function(r){res[k]=r;run--;nx()},function(e){dead=true;no(e)})})(i++)}}nx()})}
 
+var RAWMAX=1.5*1048576,PSEQ=0,PURL={};
+function psrc(x){return typeof x==='string'?'data:image/jpeg;base64,'+x:x.t}
+function pfull(x){if(typeof x==='string')return psrc(x);return PURL[x.k]||(PURL[x.k]=URL.createObjectURL(x.f))}
+function pfree(){Object.keys(PURL).forEach(function(k){URL.revokeObjectURL(PURL[k])});PURL={}}
+function mkThumb(b){return Promise.resolve().then(function(){return createImageBitmap(b,{imageOrientation:'from-image'})}).then(function(bm){
+  var s=Math.min(1,240/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));
+  c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();
+  return c.toDataURL('image/jpeg',0.7)})}
+function prepPhoto(f){
+  if(/\.(heic|heif)$/i.test(f.name)||/image\/(heic|heif)/i.test(f.type||''))return comp(f);
+  return f.arrayBuffer().then(function(buf){
+    var b=new Blob([buf],{type:f.type});
+    return mkThumb(b).then(function(t){return{f:b,t:t,k:'p'+Date.now()+'_'+(++PSEQ)}})
+  }).catch(function(){return comp(f)})}
+function toSend(x){
+  if(typeof x==='string')return Promise.resolve(x);
+  return /jpe?g/i.test(x.f.type)&&x.f.size<=RAWMAX?readB64(x.f):comp(x.f)}
+  
+  
 function comp(f){
   return new Promise(function(resolve,reject){
 
@@ -1268,7 +1288,7 @@ function comp(f){
     // แปลงไฟล์รูปเป็น JPEG และย่อขนาด
  function toJpeg(blob){
   var draw=function(src,w,h){
-    var scale=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');
+    var scale=Math.min(1,3264/Math.max(w,h)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
     var ctx=c.getContext('2d');if(!ctx)throw new Error('เบราว์เซอร์ไม่รองรับ Canvas');
     ctx.drawImage(src,0,0,c.width,c.height);
@@ -1280,7 +1300,7 @@ function comp(f){
         r.onload=function(){ok(String(r.result).split(',')[1])};
         r.onerror=function(){no(new Error('อ่านรูปไม่ได้'))};
         r.readAsDataURL(bl)
-      },'image/jpeg',0.7)
+      },'image/jpeg',0.90)
     })
   };
   if(window.createImageBitmap){
@@ -1311,7 +1331,7 @@ function comp(f){
       heic2any({
         blob: f,
         toType: 'image/jpeg',
-        quality: 0.88
+        quality: 0.95
 
       }).then(function(out){
 
@@ -1363,7 +1383,7 @@ var bad=[];
 var heicN=im.filter(function(f){return /\.(heic|heif)$/i.test(f.name)||/image\/(heic|heif)/i.test(f.type||'')}).length;
 pool(im,heicN?1:2,function(f){
 
-  return comp(f).catch(function(e){
+  return prepPhoto(f).catch(function(e){
 
     bad.push(
       f.name + ': ' +
@@ -1498,7 +1518,7 @@ if(!/^\d{4}-\d{2}-\d{2}$/.test(u.svc))er.push('กรอกวันที่เ
 if(!/^\d{4}-\d{2}-\d{2}$/.test(u.plant))er.push('กรอกวันที่ปลูกผมให้ครบ (วว/ดด/ปปปป)');
 if(er.length){toast(er.join(' · '));return}
 function sentV(z){var n=0;if(u.sentVid&&u.sent)Object.keys(u.sent).forEach(function(k){if(k.indexOf('v|'+z+'|')===0)n++});return n}
-function hs(s){var h=5381,st=Math.max(1,Math.floor(s.length/512));for(var i=0;i<s.length;i+=st)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+(h>>>0)}
+function hs(s){if(typeof s!=='string')return s.k;var h=5381,st=Math.max(1,Math.floor(s.length/512));for(var i=0;i<s.length;i+=st)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+':'+(h>>>0)}
 function vk(f,sl){return 'v|'+sl+'|'+f.name+'|'+f.size+'|'+f.lastModified}
 var vq=[];if(day0)u.v.forEach(function(a,z){a.forEach(function(f){vq.push({f:f,slot:z,key:vk(f,z)})})});u.xv.forEach(function(f){vq.push({f:f,slot:-1,key:vk(f,-1)})});
 var meta={hn:'HN'+u.hn,svcDate:u.svc,plantDate:u.plant,cat:catStr(),sub:h1?u.sub:'',tech:h0?(u.tech||''):'',tech2:h2?(S.up.tech2||''):'',rn:(h0||h1)?String((fu&&!isNew&&hasD0)?u.rn:(+u.rn||rnAuto())):'',stage:curStage(),areas:h0?u.ar.map(function(i){return AREAS[i]}):[],type:gv('type',TYPES),ch:(h0||h1)?((fu&&!isNew)?u.ch:gv('ch',CH)):'',kn:(h0||h1)?((fu&&!isNew)?u.kn:gv('kn',KN)):'',nat:(h0||h1)?((fu&&!isNew)?u.nat:gv('nat',NAT)):'',photographer:u.phg,
@@ -1520,15 +1540,18 @@ S.busy='เตรียมข้อมูล...';render();upStart();
 Promise.all(vq.map(function(x){return probeVid(x.f)})).then(function(){return rpc('submitVisit',[meta],330000)}).then(function(r){vid=r.vid;
 if(u.sentVid!==vid){u.sent={};u.sentVid=vid}   /* จำไฟล์ที่ส่งสำเร็จแล้ว: ถ้าส่งซ้ำเข้าเคสเดิม จะส่งเฉพาะที่เหลือ */
 jobs=jobs.filter(function(x){return !u.sent[x.key]});vq=vq.filter(function(x){return !u.sent[x.key]});
-var batches=[];for(var i=0;i<jobs.length;i+=4)batches.push(jobs.slice(i,i+4));
+var batches=[];for(var i=0;i<jobs.length;i+=2)batches.push(jobs.slice(i,i+2));
 var pr={},pd=0,pdB=0,totB=0;
-jobs.forEach(function(x){totB+=x.b64.length*.75});vq.forEach(function(x){totB+=x.f.size});
+jobs.forEach(function(x){totB+=typeof x.b64==='string'?x.b64.length*.75:x.b64.f.size});vq.forEach(function(x){totB+=x.f.size});
 var upd=function(){var vb=0,vd=0;for(var j=0;j<vq.length;j++){vb+=(pr[j]||0)*vq[j].f.size;if((pr[j]||0)>=1)vd++}
   var pc=totB?Math.min(99,Math.round((pdB+vb)/totB*100)):0;
   setBusy('กำลังส่ง '+pc+'%');
   upProg(pc,jobs.length?'รูป '+pd+'/'+jobs.length:'',vq.length?'วิดีโอ '+vd+'/'+vq.length:'')};
 upd();
-var pPhotos=pool(batches,2,function(bt){return rpcR('putPhotos',[{vid:vid,items:bt.map(function(x){return{slot:x.x?-1:x.slot,idx:x.idx,tag:x.tag||'',b64:x.b64}})}],4,240000).then(function(){pd+=bt.length;bt.forEach(function(x){u.sent[x.key]=1;pdB+=x.b64.length*.75});upd();window.__draftSave&&__draftSave()})});
+var pPhotos=pool(batches,4,function(bt){
+  return pool(bt,1,function(x){return toSend(x.b64)}).then(function(data){
+    return rpcR('putPhotos',[{vid:vid,items:bt.map(function(x,i){return{slot:x.x?-1:x.slot,idx:x.idx,tag:x.tag||'',b64:data[i]}})}],4,240000)
+  }).then(function(){pd+=bt.length;bt.forEach(function(x){u.sent[x.key]=1;pdB+=typeof x.b64==='string'?x.b64.length*.75:x.b64.f.size});upd();window.__draftSave&&__draftSave()})});
 var pVideos=pool(vq,2,function(x,k){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()}).catch(function(e){if(e&&String(e.message||'').indexOf('SESSION_EXPIRED')>-1)throw e;pr[k]=0;upd();return new Promise(function(r){setTimeout(r,3000)}).then(function(){return upVideo(x.f,x.slot,vid,function(fr){pr[k]=fr;upd()})})}).then(function(r){u.sent[x.key]=1;window.__draftSave&&__draftSave();return r})});
 var fails=[];
 var guard=function(p){return p.catch(function(e){fails.push(e);return null})};
@@ -2166,10 +2189,10 @@ window.addEventListener('focus',check);window.addEventListener('pageshow',functi
 setInterval(function(){if(!document.hidden)check()},600000);
 })();
 </script>
-  <!-- ===== ซูมรูปในตัวดูรูป (วางต่อท้าย ก่อน </body>) ===== -->
+<!-- ===== ซูมรูปในตัวดูรูป (วางต่อท้าย ก่อน </body>) ===== -->
 <style>
 #lbc{overflow:hidden;touch-action:none}
-#lbc img{transform-origin:center center;will-change:transform}
+#lbc img{transform-origin:center center}
 #lbz{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(42px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:30px;background:rgba(0,0,0,.6);z-index:3}
 #lbz[hidden]{display:none}
 #lbz button{min-width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:22px;cursor:pointer;touch-action:manipulation}
@@ -2179,13 +2202,30 @@ setInterval(function(){if(!document.hidden)check()},600000);
 <script>
 (function(){
 var lb=document.getElementById('lb'),box=document.getElementById('lbc');if(!lb||!box)return;
-var MAX=6,s=1,x=0,y=0,item=null,P={},n=0,last=null,moved=false,multi=false,tapT=0,tapX=0,tapY=0;
+var MAX=15,HI={},s=1,x=0,y=0,item=null,P={},n=0,last=null,moved=false,multi=false,tapT=0,tapX=0,tapY=0;
 
 var bar=document.createElement('div');bar.id='lbz';bar.hidden=true;
 bar.innerHTML='<button type="button" data-z="out" aria-label="ซูมออก">−</button><button type="button" data-z="fit" id="lbzv" aria-label="กลับขนาดพอดีจอ">100%</button><button type="button" data-z="in" aria-label="ซูมเข้า">+</button>';
 lb.appendChild(bar);
 
 function img(){return box.querySelector('img')}
+/* ซูมเกิน 120% ค่อยโหลดภาพความละเอียดสูงมาแทน (โหลดครั้งเดียวต่อรูป) */
+function hiRes(){
+  var it=item,i=img();
+  if(!it||!i||s<1.2||it.src||it.vid)return;
+  var h=HI[it.id];
+  if(h){if(h!=='wait'&&i.getAttribute('src')!==h)i.src=h;return}
+  if(Object.keys(HI).length>=8)HI={};
+  HI[it.id]='wait';
+  if(typeof toast==='function')toast('กำลังโหลดภาพคมชัด...',1500);
+  rpc('getLarge',[it.id]).then(function(u){
+    if(!u){delete HI[it.id];return}
+    var pre=new Image();
+    pre.onload=function(){HI[it.id]=u;if(item===it&&img()){img().src=u;apply()}};
+    pre.onerror=function(){delete HI[it.id]};
+    pre.src=u;
+  }).catch(function(){delete HI[it.id]});
+}
 function apply(){
   var i=img();
   if(!i){bar.hidden=true;return}
@@ -2198,6 +2238,7 @@ function apply(){
   bar.querySelector('#lbzv').textContent=Math.round(s*100)+'%';
   bar.querySelector('[data-z=out]').disabled=s<=1;
   bar.querySelector('[data-z=in]').disabled=s>=MAX;
+  hiRes();
 }
 /* จุดบนจอ เทียบกับกึ่งกลางพื้นที่แสดงรูป */
 function rel(px,py){var r=box.getBoundingClientRect();return{x:px-r.left-r.width/2,y:py-r.top-r.height/2}}
