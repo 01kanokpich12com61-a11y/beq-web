@@ -1268,7 +1268,7 @@ function comp(f){
     // แปลงไฟล์รูปเป็น JPEG และย่อขนาด
  function toJpeg(blob){
   var draw=function(src,w,h){
-    var scale=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');
+    var scale=Math.min(1,2560/Math.max(w,h)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
     var ctx=c.getContext('2d');if(!ctx)throw new Error('เบราว์เซอร์ไม่รองรับ Canvas');
     ctx.drawImage(src,0,0,c.width,c.height);
@@ -1280,7 +1280,7 @@ function comp(f){
         r.onload=function(){ok(String(r.result).split(',')[1])};
         r.onerror=function(){no(new Error('อ่านรูปไม่ได้'))};
         r.readAsDataURL(bl)
-      },'image/jpeg',0.7)
+      },'image/jpeg',0.85)
     })
   };
   if(window.createImageBitmap){
@@ -2165,11 +2165,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 window.addEventListener('focus',check);window.addEventListener('pageshow',function(){check()});
 setInterval(function(){if(!document.hidden)check()},600000);
 })();
-</script>
-  <!-- ===== ซูมรูปในตัวดูรูป (วางต่อท้าย ก่อน </body>) ===== -->
+<!-- ===== ซูมรูปในตัวดูรูป (วางต่อท้าย ก่อน </body>) ===== -->
 <style>
 #lbc{overflow:hidden;touch-action:none}
-#lbc img{transform-origin:center center;will-change:transform}
+#lbc img{transform-origin:center center}
 #lbz{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(42px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:30px;background:rgba(0,0,0,.6);z-index:3}
 #lbz[hidden]{display:none}
 #lbz button{min-width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:22px;cursor:pointer;touch-action:manipulation}
@@ -2179,13 +2178,30 @@ setInterval(function(){if(!document.hidden)check()},600000);
 <script>
 (function(){
 var lb=document.getElementById('lb'),box=document.getElementById('lbc');if(!lb||!box)return;
-var MAX=6,s=1,x=0,y=0,item=null,P={},n=0,last=null,moved=false,multi=false,tapT=0,tapX=0,tapY=0;
+var MAX=15,HI={},s=1,x=0,y=0,item=null,P={},n=0,last=null,moved=false,multi=false,tapT=0,tapX=0,tapY=0;
 
 var bar=document.createElement('div');bar.id='lbz';bar.hidden=true;
 bar.innerHTML='<button type="button" data-z="out" aria-label="ซูมออก">−</button><button type="button" data-z="fit" id="lbzv" aria-label="กลับขนาดพอดีจอ">100%</button><button type="button" data-z="in" aria-label="ซูมเข้า">+</button>';
 lb.appendChild(bar);
 
 function img(){return box.querySelector('img')}
+/* ซูมเกิน 120% ค่อยโหลดภาพความละเอียดสูงมาแทน (โหลดครั้งเดียวต่อรูป) */
+function hiRes(){
+  var it=item,i=img();
+  if(!it||!i||s<1.2||it.src||it.vid)return;
+  var h=HI[it.id];
+  if(h){if(h!=='wait'&&i.getAttribute('src')!==h)i.src=h;return}
+  if(Object.keys(HI).length>=8)HI={};
+  HI[it.id]='wait';
+  if(typeof toast==='function')toast('กำลังโหลดภาพคมชัด...',1500);
+  rpc('getLarge',[it.id]).then(function(u){
+    if(!u){delete HI[it.id];return}
+    var pre=new Image();
+    pre.onload=function(){HI[it.id]=u;if(item===it&&img()){img().src=u;apply()}};
+    pre.onerror=function(){delete HI[it.id]};
+    pre.src=u;
+  }).catch(function(){delete HI[it.id]});
+}
 function apply(){
   var i=img();
   if(!i){bar.hidden=true;return}
@@ -2198,6 +2214,7 @@ function apply(){
   bar.querySelector('#lbzv').textContent=Math.round(s*100)+'%';
   bar.querySelector('[data-z=out]').disabled=s<=1;
   bar.querySelector('[data-z=in]').disabled=s>=MAX;
+  hiRes();
 }
 /* จุดบนจอ เทียบกับกึ่งกลางพื้นที่แสดงรูป */
 function rel(px,py){var r=box.getBoundingClientRect();return{x:px-r.left-r.width/2,y:py-r.top-r.height/2}}
