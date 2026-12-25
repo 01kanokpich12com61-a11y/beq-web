@@ -2166,5 +2166,130 @@ window.addEventListener('focus',check);window.addEventListener('pageshow',functi
 setInterval(function(){if(!document.hidden)check()},600000);
 })();
 </script>
+  <!-- ===== ซูมรูปในตัวดูรูป (วางต่อท้าย ก่อน </body>) ===== -->
+<style>
+#lbc{overflow:hidden;touch-action:none}
+#lbc img{transform-origin:center center;will-change:transform}
+#lbz{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(42px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;border-radius:30px;background:rgba(0,0,0,.6);z-index:3}
+#lbz[hidden]{display:none}
+#lbz button{min-width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:22px;cursor:pointer;touch-action:manipulation}
+#lbz #lbzv{min-width:68px;font-size:14px;font-variant-numeric:tabular-nums}
+#lbz button:disabled{opacity:.4;cursor:default}
+</style>
+<script>
+(function(){
+var lb=document.getElementById('lb'),box=document.getElementById('lbc');if(!lb||!box)return;
+var MAX=6,s=1,x=0,y=0,item=null,P={},n=0,last=null,moved=false,multi=false,tapT=0,tapX=0,tapY=0;
+
+var bar=document.createElement('div');bar.id='lbz';bar.hidden=true;
+bar.innerHTML='<button type="button" data-z="out" aria-label="ซูมออก">−</button><button type="button" data-z="fit" id="lbzv" aria-label="กลับขนาดพอดีจอ">100%</button><button type="button" data-z="in" aria-label="ซูมเข้า">+</button>';
+lb.appendChild(bar);
+
+function img(){return box.querySelector('img')}
+function apply(){
+  var i=img();
+  if(!i){bar.hidden=true;return}
+  /* ไม่ให้ลากรูปจนหลุดจอ */
+  var mx=Math.max(0,(i.offsetWidth*s-box.clientWidth)/2),my=Math.max(0,(i.offsetHeight*s-box.clientHeight)/2);
+  x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y));
+  i.style.transform=s===1?'':'translate('+x+'px,'+y+'px) scale('+s+')';
+  box.style.cursor=s>1?'grab':'';
+  bar.hidden=false;
+  bar.querySelector('#lbzv').textContent=Math.round(s*100)+'%';
+  bar.querySelector('[data-z=out]').disabled=s<=1;
+  bar.querySelector('[data-z=in]').disabled=s>=MAX;
+}
+/* จุดบนจอ เทียบกับกึ่งกลางพื้นที่แสดงรูป */
+function rel(px,py){var r=box.getBoundingClientRect();return{x:px-r.left-r.width/2,y:py-r.top-r.height/2}}
+function zoomTo(ns,px,py){
+  if(!img())return;
+  ns=Math.min(MAX,Math.max(1,ns));
+  var p=px===undefined?{x:0,y:0}:rel(px,py);
+  x=p.x-(p.x-x)*ns/s;y=p.y-(p.y-y)*ns/s;s=ns;
+  if(s===1){x=0;y=0}
+  apply();
+}
+function reset(){s=1;x=0;y=0;apply()}
+
+/* เปลี่ยนรูป = เริ่มที่ 100% / รูปเดิมที่โหลดคมชัดขึ้นทีหลัง = คงระดับซูมไว้ */
+new MutationObserver(function(){
+  var cur=(typeof LB!=='undefined'&&LB.list[LB.i])||null;
+  if(cur!==item){item=cur;s=1;x=0;y=0;P={};n=0;last=null}
+  var i=img();
+  if(i){apply();if(!i.complete)i.addEventListener('load',apply,{once:true})}else bar.hidden=true;
+}).observe(box,{childList:true});
+window.addEventListener('resize',function(){if(!lb.hidden)apply()});
+
+bar.addEventListener('click',function(e){
+  e.stopPropagation();
+  var b=e.target.closest('[data-z]');if(!b)return;
+  if(b.dataset.z==='in')zoomTo(s*1.5);else if(b.dataset.z==='out')zoomTo(s/1.5);else reset();
+});
+
+/* นิ้ว / เมาส์: ลากเพื่อเลื่อน, สองนิ้วเพื่อซูม, แตะสองครั้งเพื่อซูมเข้า-ออก */
+function gesture(){
+  var a=Object.keys(P).map(function(k){return P[k]});
+  if(a.length<2)return{x:a[0].x,y:a[0].y,d:0};
+  return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+}
+box.addEventListener('pointerdown',function(e){
+  if(!img()||(e.pointerType==='mouse'&&e.button!==0))return;
+  if(e.isPrimary){P={};n=0;moved=false;multi=false}
+  P[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};n=Object.keys(P).length;
+  if(n>1)multi=true;
+  last=gesture();
+  try{box.setPointerCapture(e.pointerId)}catch(err){}
+});
+box.addEventListener('pointermove',function(e){
+  var p=P[e.pointerId];if(!p)return;
+  p.x=e.clientX;p.y=e.clientY;
+  if(Math.hypot(p.x-p.sx,p.y-p.sy)>8)moved=true;
+  var g=gesture();
+  if(s>1||n>1){
+    x+=g.x-last.x;y+=g.y-last.y;
+    if(n>1&&last.d>0&&g.d>0)zoomTo(s*g.d/last.d,g.x,g.y);else apply();
+  }
+  last=g;
+});
+function up(e){
+  if(!P[e.pointerId])return;
+  delete P[e.pointerId];n=Object.keys(P).length;
+  if(n){last=gesture();return}
+  if(e.type==='pointerup'&&!moved&&!multi&&onImg(e.clientX,e.clientY)){
+    var now=Date.now();
+    if(now-tapT<320&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30){tapT=0;if(s>1)reset();else zoomTo(2.5,e.clientX,e.clientY)}
+    else{tapT=now;tapX=e.clientX;tapY=e.clientY}
+  }
+}
+box.addEventListener('pointerup',up);
+box.addEventListener('pointercancel',up);
+function onImg(px,py){var i=img();if(!i)return false;var r=i.getBoundingClientRect();return px>=r.left&&px<=r.right&&py>=r.top&&py<=r.bottom}
+
+/* กันไม่ให้แตะบนรูป/ลากรูปแล้วหน้าต่างปิดเอง (แตะพื้นดำรอบรูปตอน 100% ยังปิดได้เหมือนเดิม) */
+window.addEventListener('click',function(e){
+  if(e.target!==box||!img())return;
+  if(s>1||moved||multi||onImg(e.clientX,e.clientY))e.stopPropagation();
+},true);
+
+/* ตอนซูมอยู่หรือใช้สองนิ้ว ไม่ให้การปัดเปลี่ยนรูป */
+var two=false;
+document.addEventListener('touchstart',function(e){if(lb.hidden)return;if(e.touches.length===1)two=false;else two=true},{capture:true,passive:true});
+document.addEventListener('touchend',function(e){if(!lb.hidden&&lb.contains(e.target)&&(s>1||two))e.stopPropagation()},{capture:true,passive:true});
+/* iPhone/iPad: กัน Safari ซูมทั้งหน้าเว็บซ้อน */
+document.addEventListener('gesturestart',function(e){if(!lb.hidden)e.preventDefault()},{passive:false});
+
+/* คอมพิวเตอร์: ลูกกลิ้งเมาส์ = ซูม (วิดีโอยังเลื่อนเปลี่ยนไฟล์ได้เหมือนเดิม) */
+window.addEventListener('wheel',function(e){
+  if(lb.hidden||!lb.contains(e.target)||!img())return;
+  e.preventDefault();e.stopPropagation();
+  var d=e.deltaY*(e.deltaMode===1?16:1);
+  zoomTo(s*Math.exp(-Math.max(-100,Math.min(100,d))*(e.ctrlKey?.01:.002)),e.clientX,e.clientY);
+},{capture:true,passive:false});
+document.addEventListener('keydown',function(e){
+  if(lb.hidden||!img()||e.ctrlKey||e.metaKey)return;
+  if(e.key==='+'||e.key==='=')zoomTo(s*1.5);else if(e.key==='-')zoomTo(s/1.5);else if(e.key==='0')reset();
+});
+})();
+</script>
 </body>
 </html>
