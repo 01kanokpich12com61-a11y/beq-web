@@ -2210,18 +2210,27 @@ lb.appendChild(bar);
 
 function img(){return box.querySelector('img')}
 /* ซูมเกิน 120% ค่อยโหลดภาพความละเอียดสูงมาแทน (โหลดครั้งเดียวต่อรูป) */
+function setHi(i,u){
+  if(i.getAttribute('src')===u)return;
+  if(!i.dataset.base)i.dataset.base=i.getAttribute('src');
+  i.src=u;
+}
 function hiRes(){
   var it=item,i=img();
-  if(!it||!i||s<1.2||it.src||it.vid)return;
+  if(!it||!i||it.src||it.vid)return;
+  if(s<1.2){ /* ย่อกลับแล้ว คืนรูปขนาดปกติ */
+    if(i.dataset.base){i.src=i.dataset.base;delete i.dataset.base}
+    return;
+  }
   var h=HI[it.id];
-  if(h){if(h!=='wait'&&i.getAttribute('src')!==h)i.src=h;return}
+  if(h){if(h!=='wait')setHi(i,h);return}
   if(Object.keys(HI).length>=8)HI={};
   HI[it.id]='wait';
   if(typeof toast==='function')toast('กำลังโหลดภาพคมชัด...',1500);
   rpc('getLarge',[it.id]).then(function(u){
     if(!u){delete HI[it.id];return}
     var pre=new Image();
-    pre.onload=function(){HI[it.id]=u;if(item===it&&img()){img().src=u;apply()}};
+    pre.onload=function(){HI[it.id]=u;if(item===it&&img())apply()};
     pre.onerror=function(){delete HI[it.id]};
     pre.src=u;
   }).catch(function(){delete HI[it.id]});
@@ -2332,5 +2341,12 @@ document.addEventListener('keydown',function(e){
 });
 })();
 </script>
+
+<style>
+#lb{background:#040e09!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body:has(#lb:not([hidden])) .app,
+body:has(#lb:not([hidden])) #snow{visibility:hidden}
+</style>
+  
 </body>
 </html>
